@@ -55,7 +55,7 @@ dependencies {
     modImplementation("net.fabricmc:fabric-loader:${property("loader_version")}")
     modImplementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
-    implementation("org.xerial:sqlite-jdbc:3.46.1.3")
+    include(implementation("org.xerial:sqlite-jdbc:3.46.1.3")!!)
     // Microsoft login for ./gradlew runClient (dev only — not bundled in release JAR)
     modLocalRuntime("net.covers1624:DevLogin:0.1.0.5")
 
