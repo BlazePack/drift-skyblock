@@ -1,0 +1,9 @@
+{
+  "features.welcome_message": "Welcome Message",
+  "features.hud_overlay": "HUD Overlay",
+  "features.pathfind_preview": "Path Preview",
+  "features.lowball_assistant": "Lowball Assistant",
+  "key.drift.open_config": "Open Drift Config",
+  "key.drift.copy_offer": "Copy Lowball Offer",
+  "command.drift.status": "Shows Drift mod status"
+}

@@ -1,0 +1,14 @@
+---
+description: Future task — host Drift AI/negotiator on owner's server instead of client API keys
+alwaysApply: true
+---
+
+# Drift: hosted API (future)
+
+When working on Drift AI pricing, negotiator, or paid distribution:
+
+- **Do not** ship or embed the owner's OpenAI/API key in the mod JAR or default config.
+- **Remind the user** to implement a **backend proxy on a server they own**: mod → Drift API → LLM; license/subscription checks; per-user rate limits and spend caps.
+- Current design uses local `aiPricing.apiKey` in `config.json` — suitable for personal use only until the proxy exists.
+
+Reference prior decision: paid users get the mod; API cost should be controlled via their server, not shared client keys.

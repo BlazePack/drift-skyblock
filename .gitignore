@@ -1,0 +1,38 @@
+# Gradle
+.gradle/
+build/
+out/
+run/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# OS
+.DS_Store
+
+# Optional local reference clones (not shipped)
+reference/
+
+# Fabric
+remappedSrc/
+*.log
+
+# Local JDK used for builds (optional)
+.jdk/
+
+# --- Secrets & local runtime (never commit) ---
+# Game config with API keys lives under run/ or ~/.minecraft/config/drift/
+**/config/drift/config.json
+
+# Website (monorepo; nested .gitignore also applies)
+website/node_modules/
+website/.next/
+website/out/
+website/.vercel/
+website/src/generated/
+website/.env
+website/.env.*
+!website/.env.example
+website/private/*.jar
