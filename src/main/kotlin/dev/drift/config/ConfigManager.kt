@@ -34,7 +34,7 @@ object ConfigManager {
     }
 
     /** Ensures new features/settings exist after mod updates. */
-    fun normalizeConfig() {
+    private fun normalizeConfig() {
         val defaults = ModConfigFile()
         for ((id, enabled) in defaults.features) {
             config.features.putIfAbsent(id, enabled)
