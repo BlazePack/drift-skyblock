@@ -1,20 +1,50 @@
 @import "tailwindcss";
 
 :root {
-  --background: #060609;
-  --foreground: #ecedf2;
+  /* Catppuccin Mocha — matched to Athen config theme */
+  --crust: #11111b;
+  --mantle: #181825;
+  --base: #1e1e2e;
+  --surface0: #313244;
+  --surface1: #45475a;
+  --overlay0: #6c7086;
+  --overlay1: #7f849c;
+  --subtext0: #a6adc8;
+  --subtext1: #bac2de;
+  --text: #cdd6f4;
+  --lavender: #b4befe;
+  --mauve: #cba6f7;
+  --green: #a6e3a1;
+  --peach: #fab387;
+  --sky: #89dceb;
+  --red: #f38ba8;
+  --yellow: #f9e2af;
+
+  --background: var(--crust);
+  --foreground: var(--text);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-mantle: var(--mantle);
+  --color-base: var(--base);
+  --color-surface0: var(--surface0);
+  --color-surface1: var(--surface1);
+  --color-overlay0: var(--overlay0);
+  --color-subtext0: var(--subtext0);
+  --color-subtext1: var(--subtext1);
+  --color-lavender: var(--lavender);
+  --color-mauve: var(--mauve);
+  --color-mocha-green: var(--green);
+  --color-peach: var(--peach);
+  --color-sky: var(--sky);
+  --font-sans: var(--font-outfit);
+  --font-mono: var(--font-jetbrains);
 
   --animate-float: float 7s ease-in-out infinite;
   --animate-float-slow: float 11s ease-in-out infinite;
-  --animate-shimmer: shimmer 2.8s linear infinite;
-  --animate-pulse-glow: pulse-glow 3.5s ease-in-out infinite;
+  --animate-shimmer: shimmer 3.2s linear infinite;
 
   @keyframes float {
     0%,
@@ -22,7 +52,7 @@
       transform: translateY(0px);
     }
     50% {
-      transform: translateY(-14px);
+      transform: translateY(-10px);
     }
   }
   @keyframes shimmer {
@@ -31,15 +61,6 @@
     }
     100% {
       background-position: 200% center;
-    }
-  }
-  @keyframes pulse-glow {
-    0%,
-    100% {
-      opacity: 0.5;
-    }
-    50% {
-      opacity: 1;
     }
   }
 }
@@ -57,45 +78,41 @@ body {
 }
 
 ::selection {
-  background: rgba(52, 211, 153, 0.3);
+  background: rgba(180, 190, 254, 0.35);
 }
 
 .text-gradient {
-  background: linear-gradient(110deg, #34d399, #a7f3d0 45%, #6ee7b7 55%, #34d399);
+  background: linear-gradient(
+    110deg,
+    #f5c2e7,
+    #cba6f7 30%,
+    #b4befe 55%,
+    #89dceb 80%,
+    #f5c2e7
+  );
   background-size: 200% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: shimmer 4s linear infinite;
+  animation: shimmer 5s linear infinite;
 }
 
 .grid-bg {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+    linear-gradient(rgba(205, 214, 244, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(205, 214, 244, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, black 35%, transparent 100%);
 }
 
-.card-glow {
-  position: relative;
+.panel {
+  background: color-mix(in srgb, var(--mantle) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lavender) 18%, transparent);
+  border-radius: 5px;
 }
-.card-glow::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    140deg,
-    rgba(52, 211, 153, 0.5),
-    rgba(255, 255, 255, 0.06) 40%,
-    rgba(139, 92, 246, 0.35)
-  );
-  -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
+
+.panel-soft {
+  background: color-mix(in srgb, var(--surface0) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lavender) 18%, transparent);
+  border-radius: 4px;
 }

@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import dev.drift.config.ConfigManager
+import dev.drift.config.gui.ConfigScreen
 import dev.drift.automation.LowballAdvertMessages
 import dev.drift.automation.LowballStartLoop
 import dev.drift.automation.LowballTradeTiming
@@ -14,6 +15,7 @@ import dev.drift.hypixel.SkyBlockDetector
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
+import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
 
 object DriftCommand {
@@ -44,8 +46,12 @@ object DriftCommand {
                 )
                 .then(
                     ClientCommandManager.literal("config").executes {
+                        val client = Minecraft.getInstance()
+                        client.execute {
+                            client.setScreen(ConfigScreen(client.screen))
+                        }
                         it.source.sendFeedback(
-                            Component.literal("§7Settings UI is not enabled yet."),
+                            Component.literal("§bOpened the config! §7(use §f/drift help§7 for commands)"),
                         )
                         1
                     },
@@ -208,7 +214,7 @@ object DriftCommand {
         source.sendFeedback(Component.literal("§9Commands:"))
         source.sendFeedback(Component.literal(" §7/drift §8— this help"))
         source.sendFeedback(Component.literal(" §7/drift features §8— list features"))
-        source.sendFeedback(Component.literal(" §7/drift config §8— settings (not available yet)"))
+        source.sendFeedback(Component.literal(" §7/drift config §8— open configuration menu"))
         source.sendFeedback(Component.literal(" §7/drift lowball start §8— hub → path → adverts"))
         source.sendFeedback(Component.literal(" §7/drift lowball stop §8— cancel lowball"))
         source.sendFeedback(Component.literal(" §7/drift lowball msg <text> §8— §f{purse}§7, §f;§7 for multiple"))

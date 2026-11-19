@@ -23,7 +23,7 @@ export function SignInButton({
       onClick={() => signIn("discord", { callbackUrl })}
       className={
         className ||
-        "inline-flex items-center gap-2 rounded-lg bg-[#5865F2] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#4752c4]"
+        "inline-flex items-center gap-2 rounded-[5px] border border-lavender/25 bg-mantle px-4 py-2 text-sm font-semibold text-text transition hover:border-lavender/50 hover:bg-surface0/50"
       }
     >
       <DiscordIcon />
