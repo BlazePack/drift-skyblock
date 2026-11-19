@@ -14,8 +14,8 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 object TradeOverlayUi {
     private const val PANEL_WIDTH = 228
     private const val PAD = 8
-    private const val BG = 0xF00D1528.toInt()
-    private const val BORDER = 0xFF3B82F6.toInt()
+    private const val BG = 0xE0181825.toInt()
+    private const val BORDER = 0xFFB4BEFE.toInt()
 
     fun shouldDraw(): Boolean =
         ConfigManager.config.islandLowball.showTradeOverlay &&

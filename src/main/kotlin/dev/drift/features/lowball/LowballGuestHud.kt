@@ -13,9 +13,9 @@ object LowballGuestHud {
     private const val PANEL_WIDTH = 72
     private const val PAD = 6
     private const val LINE = 10
-    private const val BG = 0xCC0A1628.toInt()
-    private const val BORDER = 0xFF22C55E.toInt()
-    private const val COUNT_COLOR = 0xFF4ADE80.toInt()
+    private const val BG = 0xE0181825.toInt()
+    private const val BORDER = 0xFFB4BEFE.toInt()
+    private const val COUNT_COLOR = 0xFFA6E3A1.toInt()
 
     fun render(context: HudRenderContext) {
         if (!LowballStartLoop.isRunning()) return

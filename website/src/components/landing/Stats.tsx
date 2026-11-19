@@ -39,29 +39,29 @@ function Counter({
 }
 
 const STATS = [
-  { target: 24, suffix: "/7", label: "Grinding while you're AFK" },
-  { target: 10000, suffix: "+", label: "Market comps scanned per item" },
-  { target: 400, suffix: "ms", label: "From trade open to exact price" },
+  { target: 24, suffix: "/7", label: "Runs while you're AFK" },
+  { target: 10000, suffix: "+", label: "Market comps per item" },
+  { target: 400, suffix: "ms", label: "Trade open → price" },
   { target: 0, suffix: "", label: "Scams that slip through", literal: "Zero" },
 ];
 
 export default function Stats() {
   return (
-    <section className="relative border-y border-white/5 bg-white/[0.02]">
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px px-6 py-14 md:grid-cols-4">
+    <section className="relative border-y border-lavender/10 bg-mantle/40">
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px px-6 py-12 md:grid-cols-4">
         {STATS.map((s, i) => (
           <motion.div
             key={s.label}
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}
-            transition={{ delay: i * 0.1, duration: 0.5 }}
+            transition={{ delay: i * 0.08, duration: 0.45 }}
             className="px-4 py-3 text-center"
           >
-            <p className="text-3xl font-extrabold tracking-tight text-emerald-300 md:text-4xl">
+            <p className="text-3xl font-semibold tracking-tight text-lavender md:text-4xl">
               {s.literal ? s.literal : <Counter target={s.target} suffix={s.suffix} />}
             </p>
-            <p className="mt-2 text-sm text-zinc-500">{s.label}</p>
+            <p className="mt-2 text-sm text-subtext0">{s.label}</p>
           </motion.div>
         ))}
       </div>

@@ -9,33 +9,32 @@ import net.minecraft.network.chat.Component
 import kotlin.math.max
 import kotlin.math.min
 
-/** Visitor offers logged from island trades. */
+/** Visitor offers log — Athen-styled panel using DriftTheme. */
 class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Visitor Offers")) {
     private val parentScreen = parent
     private var scrollOffset = 0
     private var rows: List<VisitorOfferRow> = emptyList()
 
     private val rowHeight = 44
-    private val panelHeight get() = min(height - 48, 460)
+    private val panelW = DriftTheme.PANEL_W
+    private val panelH get() = min(height - 48, 460)
 
-    private fun panelLeft(): Int = DriftUi.panelLeft(width)
-
-    private fun panelTop(): Int = DriftUi.panelTop(height, panelHeight)
+    private fun panelLeft(): Int = (width - panelW) / 2
+    private fun panelTop(): Int = ((height - panelH) / 2).coerceAtLeast(16)
 
     override fun init() {
         TradeAutomationDatabase.init()
         rows = TradeAutomationDatabase.recentVisitorOffers(50)
         scrollOffset = scrollOffset.coerceIn(0, maxScroll())
-
-        val panelLeft = panelLeft()
-        val panelTop = panelTop()
-        val panelH = panelHeight
-        val btnY = panelTop + panelH - DriftTheme.FOOTER_H - 4
-
         clearWidgets()
-        DriftActionButton(panelLeft + DriftTheme.CONTENT_PAD, btnY, "Back") { onClose() }
+
+        val left = panelLeft()
+        val top = panelTop()
+        val btnY = top + panelH - 28
+
+        DriftActionButton(left + DriftTheme.CONTENT_PAD, btnY, "Back") { onClose() }
             .also { addRenderableWidget(it) }
-        DriftActionButton(panelLeft + DriftTheme.PANEL_WIDTH - DriftTheme.CONTENT_PAD - 72, btnY, "Refresh") {
+        DriftActionButton(left + panelW - DriftTheme.CONTENT_PAD - 72, btnY, "Refresh") {
             rows = TradeAutomationDatabase.recentVisitorOffers(50)
             scrollOffset = 0
             init()
@@ -43,14 +42,14 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
     }
 
     private fun maxScroll(): Int {
-        val viewH = panelHeight - DriftTheme.HEADER_H - DriftTheme.FOOTER_H - 16
+        val viewH = panelH - DriftTheme.TOP_H - 40 - 16
         val total = rows.size * rowHeight
         return max(0, total - viewH)
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
-        val panelLeft = panelLeft()
-        if (mouseX < panelLeft || mouseX > panelLeft + DriftTheme.PANEL_WIDTH) {
+        val left = panelLeft()
+        if (mouseX < left || mouseX > left + panelW) {
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY)
         }
         scrollOffset = (scrollOffset - scrollY.toInt() * 14).coerceIn(0, maxScroll())
@@ -64,36 +63,31 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
     override fun render(context: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
         renderBackground(context, mouseX, mouseY, partialTick)
 
-        val panelLeft = panelLeft()
-        val panelTop = panelTop()
-        val panelH = panelHeight
+        val left = panelLeft()
+        val top = panelTop()
+        val h = panelH
 
-        DriftUi.drawMainCard(context, panelLeft, panelTop, panelH)
-        DriftUi.drawHeader(
-            context,
-            font,
-            panelLeft,
-            panelTop,
-            "${ModConstants.MOD_NAME} · Visitor Offers",
-            "${rows.size} saved",
-        )
+        DriftUi.fillPanel(context, left, top, panelW, h)
+        context.drawString(font, "${ModConstants.MOD_NAME} · Visitor Offers", left + 12, top + 10, DriftTheme.TEXT, false)
+        context.drawString(font, "${rows.size} saved", left + 12, top + 22, DriftTheme.SUBTEXT0, false)
 
-        val listTop = panelTop + DriftTheme.HEADER_H + 8
-        val listBottom = panelTop + panelH - DriftTheme.FOOTER_H - 8
-        context.enableScissor(panelLeft + 1, listTop, panelLeft + DriftTheme.PANEL_WIDTH - 1, listBottom)
+        val listTop = top + DriftTheme.TOP_H + 12
+        val listBottom = top + h - 36
+        context.enableScissor(left + 1, listTop, left + panelW - 1, listBottom)
 
         if (rows.isEmpty()) {
-            context.drawCenteredString(
+            context.drawString(
                 font,
-                "No offers saved yet",
-                panelLeft + DriftTheme.PANEL_WIDTH / 2,
-                panelTop + panelH / 2 - 6,
-                DriftTheme.MUTED,
+                "No visitor offers logged yet.",
+                left + panelW / 2 - font.width("No visitor offers logged yet.") / 2,
+                listTop + 20,
+                DriftTheme.OVERLAY0,
+                false,
             )
         } else {
+            val contentLeft = left + DriftTheme.CONTENT_PAD
+            val contentWidth = panelW - DriftTheme.CONTENT_PAD * 2
             var y = listTop - scrollOffset
-            val contentLeft = panelLeft + DriftTheme.CONTENT_PAD
-            val contentWidth = DriftTheme.PANEL_WIDTH - DriftTheme.CONTENT_PAD * 2
             for (row in rows) {
                 if (y + rowHeight >= listTop && y <= listBottom) {
                     drawRow(context, contentLeft, y, contentWidth, row)
@@ -103,32 +97,21 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
         }
         context.disableScissor()
 
+        context.drawString(font, "Scroll to browse · Esc to close", left + 12, top + h - 14, DriftTheme.OVERLAY0, false)
         super.render(context, mouseX, mouseY, partialTick)
-
-        DriftUi.drawFooter(context, font, panelLeft, panelTop, panelH, "Scroll to browse saved offers")
     }
 
     private fun drawRow(context: GuiGraphics, x: Int, y: Int, width: Int, row: VisitorOfferRow) {
         context.fill(x, y, x + width, y + rowHeight - 4, DriftTheme.INPUT_BG)
-        context.fill(x, y, x + width, y + 1, DriftTheme.BORDER)
-        context.drawString(font, row.itemName, x + 8, y + 6, DriftTheme.TEXT)
-        val compLine = formatComps(row)
-        if (compLine.isNotBlank()) {
-            context.drawString(font, compLine, x + 8, y + 18, 0xFF93C5FD.toInt())
+        DriftUi.outline(context, x, y, width, rowHeight - 4, DriftTheme.OUTLINE)
+        context.drawString(font, row.itemName, x + 8, y + 6, DriftTheme.TEXT, false)
+        val attrs = truncate(row.attributesSummary, width - 16)
+        if (attrs.isNotBlank()) {
+            context.drawString(font, attrs, x + 8, y + 22, DriftTheme.SUBTEXT0, false)
         }
-        val attrs = truncate(font, row.attributesSummary, width - 16)
-        context.drawString(font, attrs, x + 8, y + 30, DriftTheme.TEXT_DIM)
     }
 
-    private fun formatComps(row: VisitorOfferRow): String = ""
-
-    private fun formatCoins(v: Double): String = when {
-        v >= 1_000_000 -> String.format("%.1fM", v / 1_000_000.0)
-        v >= 1_000 -> String.format("%.0fk", v / 1_000.0)
-        else -> v.toLong().toString()
-    }
-
-    private fun truncate(font: net.minecraft.client.gui.Font, text: String, maxWidth: Int): String {
+    private fun truncate(text: String, maxWidth: Int): String {
         if (font.width(text) <= maxWidth) return text
         var s = text
         while (s.length > 3 && font.width("$s…") > maxWidth) {
@@ -136,6 +119,8 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
         }
         return "$s…"
     }
+
+    override fun isPauseScreen(): Boolean = false
 
     override fun onClose() {
         minecraft?.setScreen(parentScreen)

@@ -13,12 +13,12 @@ export function CopyKey({ licenseKey }: { licenseKey: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <code className="rounded-lg border border-white/10 bg-black/40 px-4 py-2.5 font-mono text-sm text-emerald-300">
+      <code className="rounded-[5px] border border-lavender/20 bg-crust/60 px-4 py-2.5 font-mono text-sm text-lavender">
         {revealed ? licenseKey : masked}
       </code>
       <button
         onClick={() => setRevealed((r) => !r)}
-        className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold transition hover:bg-white/10"
+        className="rounded-[5px] border border-lavender/15 bg-mantle px-3 py-2 text-xs font-semibold text-subtext1 transition hover:border-lavender/35 hover:text-text"
       >
         {revealed ? "Hide" : "Reveal"}
       </button>
@@ -28,7 +28,7 @@ export function CopyKey({ licenseKey }: { licenseKey: string }) {
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}
-        className="rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-semibold transition hover:bg-white/10"
+        className="rounded-[5px] border border-lavender/15 bg-mantle px-3 py-2 text-xs font-semibold text-subtext1 transition hover:border-lavender/35 hover:text-text"
       >
         {copied ? "Copied!" : "Copy"}
       </button>
@@ -68,11 +68,11 @@ export function ResetDeviceButton({ disabled }: { disabled: boolean }) {
       <button
         onClick={onClick}
         disabled={disabled || busy}
-        className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+        className="rounded-[5px] border border-peach/30 bg-peach/10 px-4 py-2 text-xs font-semibold text-peach transition hover:bg-peach/20 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {busy ? "Resetting…" : "Reset device binding"}
       </button>
-      {message && <p className="mt-2 text-xs text-amber-400">{message}</p>}
+      {message && <p className="mt-2 text-xs text-peach">{message}</p>}
     </div>
   );
 }
@@ -94,7 +94,7 @@ export function ManageBillingButton() {
         }
       }}
       disabled={busy}
-      className="rounded-lg border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold transition hover:bg-white/10 disabled:opacity-60"
+      className="rounded-[5px] border border-lavender/15 bg-mantle px-4 py-2 text-sm font-semibold text-subtext1 transition hover:border-lavender/35 hover:text-text disabled:opacity-60"
     >
       {busy ? "Opening…" : "Manage billing"}
     </button>
@@ -105,7 +105,7 @@ export function SubscribeButton({ signedIn }: { signedIn: boolean }) {
   return (
     <BuyButton
       signedIn={signedIn}
-      className="rounded-lg bg-emerald-400 px-5 py-2.5 text-sm font-bold text-emerald-950 transition hover:bg-emerald-300 disabled:opacity-60"
+      className="rounded-[5px] bg-lavender px-5 py-2.5 text-sm font-semibold text-crust transition hover:bg-mauve disabled:opacity-60"
     >
       Subscribe now
     </BuyButton>
@@ -116,7 +116,7 @@ export function SignOutButton() {
   return (
     <button
       onClick={() => signOut({ callbackUrl: "/" })}
-      className="text-sm text-zinc-500 transition hover:text-white"
+      className="text-sm text-overlay0 transition hover:text-lavender"
     >
       Sign out
     </button>

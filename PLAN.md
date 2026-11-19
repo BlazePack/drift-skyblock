@@ -2,7 +2,7 @@
 
 **Active spec:** [`YOUR_FLOW.md`](YOUR_FLOW.md) — your 14-step island lowball flow only.
 
-Previous island automation, dual-LLM stack, Lovable settings UI, and background held-item/bazaar paths are **not** the current direction. They are disabled in code until we implement again from `YOUR_FLOW.md` step by step.
+Previous island automation, dual-LLM stack, and background held-item/bazaar paths are **not** the current direction. They are disabled in code until we implement again from `YOUR_FLOW.md` step by step. Config UI now follows Athen’s Catppuccin layout (not the old Lovable shell).
 
 ---
 
@@ -12,7 +12,7 @@ Previous island automation, dual-LLM stack, Lovable settings UI, and background 
 |-------|---------|
 | Fabric + Kotlin shell | Mod loads on 1.21.9 |
 | Feature registry | Welcome, HUD, path preview |
-| Simple settings screen | **O** — toggle features |
+| Athen-style config UI | `/drift config` — categories, modules, settings |
 | `/drift` | Help, config, path demo |
 | Trade inventory hooks | `TradeSessionFeature` + `dev.drift.inventory` |
 

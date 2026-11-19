@@ -17,8 +17,8 @@ export const dynamic = "force-dynamic";
 
 function StatusPill({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    ACTIVE: "bg-emerald-400/15 text-emerald-300 border-emerald-400/30",
-    INACTIVE: "bg-zinc-500/15 text-zinc-400 border-zinc-500/30",
+    ACTIVE: "bg-mocha-green/15 text-mocha-green border-mocha-green/30",
+    INACTIVE: "bg-surface0/60 text-subtext0 border-lavender/15",
     SUSPENDED: "bg-red-400/15 text-red-300 border-red-400/30",
   };
   const labels: Record<string, string> = {
@@ -28,7 +28,7 @@ function StatusPill({ status }: { status: string }) {
   };
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${styles[status] ?? styles.INACTIVE}`}
+      className={`inline-flex items-center gap-1.5 rounded-[5px] border px-3 py-1 text-xs font-semibold ${styles[status] ?? styles.INACTIVE}`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {labels[status] ?? status}
@@ -44,8 +44,8 @@ function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-white/5 bg-zinc-900/60 p-6 backdrop-blur">
-      <h2 className="mb-4 text-sm font-bold uppercase tracking-widest text-zinc-500">
+    <section className="panel p-6 backdrop-blur">
+      <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-subtext0">
         {title}
       </h2>
       {children}
@@ -77,14 +77,14 @@ export default async function DashboardPage() {
               <img
                 src={user.image}
                 alt=""
-                className="h-14 w-14 rounded-full border border-white/10"
+                className="h-14 w-14 rounded-full border border-lavender/20"
               />
             )}
             <div>
-              <h1 className="text-2xl font-extrabold tracking-tight">
+              <h1 className="text-2xl font-semibold tracking-tight text-text">
                 {user.name ?? "Pilot"}
               </h1>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-subtext0">
                 Discord linked · ID {user.discordId ?? "—"}
               </p>
             </div>
@@ -92,15 +92,15 @@ export default async function DashboardPage() {
           <SignOutButton />
         </div>
 
-        <div className="grid gap-5">
+        <div className="grid gap-4">
           <Card title="Subscription">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <StatusPill status={license.status} />
                 {isActive && license.currentPeriodEnd && (
-                  <p className="mt-3 text-sm text-zinc-400">
+                  <p className="mt-3 text-sm text-subtext0">
                     Renews{" "}
-                    <span className="font-semibold text-zinc-200">
+                    <span className="font-semibold text-text">
                       {license.currentPeriodEnd.toLocaleDateString("en-US", {
                         month: "long",
                         day: "numeric",
@@ -110,7 +110,7 @@ export default async function DashboardPage() {
                   </p>
                 )}
                 {!isActive && (
-                  <p className="mt-3 text-sm text-zinc-400">
+                  <p className="mt-3 text-sm text-subtext0">
                     Subscribe to unlock the download and activate your license.
                   </p>
                 )}
@@ -125,26 +125,26 @@ export default async function DashboardPage() {
           <Card title="Download">
             {isActive ? (
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <p className="text-sm text-zinc-400">
+                <p className="text-sm text-subtext0">
                   Drop the JAR into your Fabric{" "}
-                  <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs">
+                  <code className="rounded-[4px] bg-crust/60 px-1.5 py-0.5 font-mono text-xs text-lavender">
                     mods
                   </code>{" "}
                   folder, then add your license key to{" "}
-                  <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs">
+                  <code className="rounded-[4px] bg-crust/60 px-1.5 py-0.5 font-mono text-xs text-lavender">
                     config/drift/config.json
                   </code>
                   .
                 </p>
                 <a
                   href="/api/download"
-                  className="rounded-lg bg-emerald-400 px-5 py-2.5 text-sm font-bold text-emerald-950 transition hover:bg-emerald-300"
+                  className="rounded-[5px] bg-lavender px-5 py-2.5 text-sm font-semibold text-crust transition hover:bg-mauve"
                 >
                   Download Drift
                 </a>
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-overlay0">
                 The download unlocks with an active subscription.
               </p>
             )}
@@ -152,9 +152,8 @@ export default async function DashboardPage() {
 
           <Card title="License key">
             <CopyKey licenseKey={license.key} />
-            <p className="mt-3 text-xs text-zinc-500">
-              Your key is personal and bound to your PC on first launch. Never
-              share it — shared keys get flagged automatically.
+            <p className="mt-3 text-xs text-overlay0">
+              Personal and device-bound on first launch. Never share it.
             </p>
           </Card>
 
@@ -162,13 +161,13 @@ export default async function DashboardPage() {
             {license.hwid ? (
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm text-zinc-300">
+                  <p className="text-sm text-subtext1">
                     Bound to device{" "}
-                    <code className="rounded bg-black/40 px-1.5 py-0.5 font-mono text-xs text-emerald-300">
+                    <code className="rounded-[4px] bg-crust/60 px-1.5 py-0.5 font-mono text-xs text-lavender">
                       {license.hwid.slice(0, 12)}…
                     </code>
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-xs text-overlay0">
                     {license.hwidBoundAt &&
                       `Since ${license.hwidBoundAt.toLocaleDateString()}`}
                     {license.lastSeenAt &&
@@ -178,17 +177,17 @@ export default async function DashboardPage() {
                 <ResetDeviceButton disabled={false} />
               </div>
             ) : (
-              <p className="text-sm text-zinc-500">
-                No device bound yet — your license locks to the first PC that
-                launches Drift with your key.
+              <p className="text-sm text-overlay0">
+                No device bound yet — locks to the first PC that launches Drift
+                with your key.
               </p>
             )}
           </Card>
         </div>
 
-        <p className="mt-10 text-center text-sm text-zinc-600">
-          Need help? Join the Discord or head back{" "}
-          <Link href="/" className="text-emerald-400 hover:underline">
+        <p className="mt-10 text-center text-sm text-overlay0">
+          Need help? Join the Discord or head{" "}
+          <Link href="/" className="text-lavender hover:underline">
             home
           </Link>
           .
