@@ -1,0 +1,89 @@
+name: Build mod JAR
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-mod-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & upload Drift JAR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+
+      - name: Grant Gradle execute permission
+        run: chmod +x gradlew
+
+      - name: Build (tests + remapped mod JAR)
+        run: ./gradlew build --no-daemon --stacktrace
+
+      - name: Collect remapped mod JAR
+        id: jar
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          jars=(build/libs/drift-*.jar)
+          filtered=()
+          for j in "${jars[@]}"; do
+            case "$j" in
+              *-sources.jar|*-javadoc.jar|*-dev.jar|*-dev-shadow.jar) continue ;;
+              *) filtered+=("$j") ;;
+            esac
+          done
+          if [ "${#filtered[@]}" -eq 0 ]; then
+            echo "No remapped Drift JAR found under build/libs/" >&2
+            ls -la build/libs/ || true
+            exit 1
+          fi
+          if [ "${#filtered[@]}" -gt 1 ]; then
+            echo "Multiple candidate JARs; using the first:" >&2
+            printf '  %s\n' "${filtered[@]}" >&2
+          fi
+          jar="${filtered[0]}"
+          echo "jar=$jar" >> "$GITHUB_OUTPUT"
+          echo "jar_name=$(basename "$jar")" >> "$GITHUB_OUTPUT"
+          mkdir -p artifact
+          cp "$jar" "artifact/$(basename "$jar")"
+          echo "Packaged: $(basename "$jar")"
+
+      - name: Upload Drift mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-mod-jar
+          path: artifact/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Summarize download
+        run: |
+          {
+            echo "## Drift mod JAR"
+            echo ""
+            echo "Artifact name: \`drift-mod-jar\`"
+            echo "File: \`${{ steps.jar.outputs.jar_name }}\`"
+            echo ""
+            echo "### How to download"
+            echo "1. Open this workflow run (Actions → this job)."
+            echo "2. Scroll to **Artifacts** at the bottom of the run summary."
+            echo "3. Click **drift-mod-jar** to download the zip, then unpack the \`.jar\`."
+            echo "4. Drop the JAR into your Minecraft \`mods\` folder (remove older \`drift-*.jar\` first)."
+            echo ""
+            echo "From a PR: **Checks** → **Build mod JAR** → open the run → Artifacts → **drift-mod-jar**."
+          } >> "$GITHUB_STEP_SUMMARY"

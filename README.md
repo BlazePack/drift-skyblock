@@ -10,6 +10,14 @@ For the engineering roadmap, see **[PLAN.md](PLAN.md)**.
 
 ---
 
+## Get a built JAR without building locally
+
+Pull requests and pushes run **Build mod JAR** on GitHub Actions. Open the workflow run → **Artifacts** → download **`drift-mod-jar`** → unzip → drop `drift-*.jar` into your `mods` folder (remove older Drift JARs first), then fully restart Minecraft.
+
+Details, one-command local install, and Fabric hot-reload limits: **[DEV_WORKFLOW.md](DEV_WORKFLOW.md)**.
+
+---
+
 ## Installation
 
 ### What you need
@@ -166,7 +174,15 @@ chmod +x scripts/setup-jdk.sh   # first time only, if you lack Java 21
 # same as: ./gradlew build
 ```
 
-Output JAR: **`build/libs/drift-0.2.0.jar`**
+Output JAR: **`build/libs/drift-0.2.1.jar`** (version from `mod.properties`)
+
+Install into a launcher mods folder in one step:
+
+```bash
+DRIFT_MODS_DIR="/path/to/mods" ./scripts/install-mod.sh
+```
+
+See **[DEV_WORKFLOW.md](DEV_WORKFLOW.md)** for CI downloads and why most changes still need a client restart.
 
 ### Run the game from the project (with login for Hypixel)
 

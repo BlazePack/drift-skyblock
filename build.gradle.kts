@@ -45,6 +45,9 @@ loom {
             mainClass.set("net.covers1624.devlogin.DevLogin")
             programArg("--launch_target")
             programArg("net.fabricmc.loader.impl.launch.knot.KnotClient")
+            // Enables enhanced hotswap when using JetBrains Runtime in IDE debug (see DEV_WORKFLOW.md).
+            // Harmless on stock JDKs that ignore the flag.
+            vmArg("-XX:+AllowEnhancedClassRedefinition")
         }
     }
 }
@@ -129,4 +132,38 @@ tasks.register("b") {
     group = "drift"
     description = "Build mod JAR (alias for build)"
     dependsOn("build")
+}
+
+tasks.register<Copy>("installMod") {
+    group = "drift"
+    description = "Build remapped JAR and copy into DRIFT_MODS_DIR (or -PmodsDir=…)"
+    dependsOn("build")
+
+    val modsDirProp = (findProperty("modsDir") as String?)
+        ?: System.getenv("DRIFT_MODS_DIR")
+        ?: ""
+    onlyIf {
+        if (modsDirProp.isBlank()) {
+            logger.error(
+                "Set DRIFT_MODS_DIR or pass -PmodsDir=/path/to/mods (or use ./scripts/install-mod.sh)",
+            )
+            false
+        } else {
+            true
+        }
+    }
+
+    from(layout.buildDirectory.dir("libs")) {
+        include("drift-*.jar")
+        exclude("*-sources.jar", "*-javadoc.jar", "*-dev.jar", "*-dev-shadow.jar")
+    }
+    into(modsDirProp.ifBlank { temporaryDir })
+
+    doFirst {
+        val dir = file(modsDirProp)
+        require(dir.isDirectory) { "modsDir is not a directory: $modsDirProp" }
+        dir.listFiles()
+            ?.filter { it.isFile && it.name.startsWith("drift-") && it.name.endsWith(".jar") }
+            ?.forEach { it.delete() }
+    }
 }
