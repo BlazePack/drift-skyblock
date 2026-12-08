@@ -1,6 +1,5 @@
 package dev.drift.automation
 
-import dev.drift.config.ConfigManager
 import dev.drift.core.ModConstants
 import dev.drift.data.pricing.LowballExcludeList
 import dev.drift.hypixel.SkyBlockLocationDetector
@@ -11,16 +10,14 @@ import java.util.ArrayDeque
 import java.util.regex.Pattern
 
 /**
- * Agent 1 chat feed: every game chat line is logged (terminal), parsed, and routed.
+ * Chat feed for the lowball loop: every game chat line is logged (terminal), parsed, and routed.
  * Trade requests → `/trade {player}`; island visits → visitor count.
  */
 object IslandChatMonitor {
     private val log = LoggerFactory.getLogger("${ModConstants.MOD_ID}-chat")
 
-    private const val MAX_RECENT_LINES = 256
     private const val MAX_ISLAND_LINES = 128
 
-    private val recentLines = ArrayDeque<String>(MAX_RECENT_LINES)
     private val islandRecentLines = ArrayDeque<String>(MAX_ISLAND_LINES)
 
     private val tradeWants = Pattern.compile(
@@ -47,14 +44,6 @@ object IslandChatMonitor {
         """^(?:\[[^\]]+\]\s*)*([A-Za-z0-9_]{3,16})\s*:\s*(.+)$""",
     )
 
-    @Volatile
-    var lastSpeaker: String? = null
-        private set
-
-    @Volatile
-    var lastMessagePlain: String = ""
-        private set
-
     /** Player who most recently sent a trade request (consumed when we run /trade). */
     @Volatile
     private var pendingTradeFrom: String? = null
@@ -63,8 +52,6 @@ object IslandChatMonitor {
         val plain = PlayerNameSanitizer.stripFormatting(ChatComponentUtil.plainText(message)).trim()
         if (plain.isEmpty()) return
 
-        lastMessagePlain = plain
-        appendRecent(plain)
         if (LowballStartLoop.isRunning() && SkyBlockLocationDetector.isOnPrivateIsland()) {
             appendIslandRecent(plain)
         }
@@ -87,13 +74,6 @@ object IslandChatMonitor {
         parseTradeRequest(plain)
         parseTradeCompleted(plain)
         routePlayerSpeech(plain)
-    }
-
-    fun recentChatLines(limit: Int = 32): List<String> {
-        synchronized(recentLines) {
-            val all = recentLines.toList()
-            return all.takeLast(limit.coerceAtMost(all.size))
-        }
     }
 
     /** Chat since last island warp — excludes hub lines for negotiator / trade nudge. */
@@ -120,26 +100,6 @@ object IslandChatMonitor {
 
     fun clearPendingTradeFrom() {
         pendingTradeFrom = null
-    }
-
-    fun takeTradeRequestFor(playerName: String): Boolean {
-        val pending = pendingTradeFrom ?: return false
-        if (!pending.equals(playerName, ignoreCase = true)) return false
-        pendingTradeFrom = null
-        return true
-    }
-
-    fun clearPendingTrade() {
-        pendingTradeFrom = null
-    }
-
-    private fun appendRecent(line: String) {
-        synchronized(recentLines) {
-            while (recentLines.size >= MAX_RECENT_LINES) {
-                recentLines.removeFirst()
-            }
-            recentLines.addLast(line)
-        }
     }
 
     private fun appendIslandRecent(line: String) {
@@ -184,7 +144,6 @@ object IslandChatMonitor {
             ?: return
         val player = PlayerNameSanitizer.sanitize(rawPlayer) ?: return
         if (isSelf(player)) return
-        lastSpeaker = player
         pendingTradeFrom = player
         if (LowballStartLoop.isRunning()) {
             IslandTradeRequestNudge.onTradeRequestFrom(player)
@@ -216,7 +175,6 @@ object IslandChatMonitor {
         if (parsed == null) return
         val (speaker, body) = parsed
         if (isSelf(speaker) || body.isBlank()) return
-        lastSpeaker = speaker
         if (LowballStartLoop.isRunning() && SkyBlockLocationDetector.isOnPrivateIsland() && isShowCommand(body)) {
             redirectShowToTrade(speaker)
             return

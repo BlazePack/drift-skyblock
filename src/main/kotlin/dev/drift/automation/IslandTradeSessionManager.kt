@@ -17,7 +17,6 @@ import dev.drift.data.pricing.MarketEvidence
 import dev.drift.data.pricing.SessionPricedItem
 import dev.drift.hypixel.SkyBlockLocationDetector
 import dev.drift.util.CoinFormat
-import net.minecraft.world.item.ItemStack
 import java.util.ArrayDeque
 import java.util.LinkedHashMap
 import java.util.UUID
@@ -76,12 +75,6 @@ data class IslandTradeSession(
 ) {
     fun itemCount(): Int = items.size
 
-    fun hasIntakeFingerprint(fingerprint: String): Boolean =
-        fingerprint in intakeFingerprints ||
-            items.any {
-                TradeItemFingerprint.sameExact(it.fingerprint, fingerprint, it.details, it.details)
-            }
-
     fun markIntakeFingerprint(fingerprint: String): Boolean =
         intakeFingerprints.add(fingerprint)
 }
@@ -103,8 +96,6 @@ object IslandTradeSessionManager {
         IslandNegotiationChat.endSession()
         IslandTradeCompletion.reset()
     }
-
-    fun peekPendingPartner(): String? = IslandChatMonitor.peekPendingTradeFrom()
 
     fun consumePendingPartner(): String? = IslandChatMonitor.consumePendingTradeFrom()
 
@@ -176,21 +167,9 @@ object IslandTradeSessionManager {
         return session
     }
 
-    fun sessionForPartner(partner: String): IslandTradeSession? {
-        val active = activeSession
-        if (active != null && active.playerName.equals(partner, ignoreCase = true)) return active
-        return queuedByPlayer[partner.lowercase()]
-    }
-
     fun sessionById(sessionId: String): IslandTradeSession? {
         activeSession?.takeIf { it.sessionId == sessionId }?.let { return it }
         return queuedByPlayer.values.firstOrNull { it.sessionId == sessionId }
-    }
-
-    fun isNegotiatingWith(playerName: String): Boolean {
-        val s = activeSession ?: return false
-        return s.playerName.equals(playerName, ignoreCase = true) &&
-            s.phase in negotiatingPhases
     }
 
     fun isActiveVisitor(playerName: String): Boolean {
@@ -201,12 +180,6 @@ object IslandTradeSessionManager {
             IslandSessionPhase.DONE,
             IslandSessionPhase.DECLINED,
         )
-    }
-
-    /** Active buyer session with priced bundle — visitor chat should go to the negotiator. */
-    fun shouldRouteVisitorChat(playerName: String): Boolean {
-        if (!isActiveVisitor(playerName)) return false
-        return activeSession?.bundle != null
     }
 
     fun isWaitingPlayer(playerName: String): Boolean =
@@ -731,20 +704,4 @@ object IslandTradeSessionManager {
 
     private fun secsUntil(atMs: Long): Long =
         ((atMs - System.currentTimeMillis()) / 1000L).coerceAtLeast(0L)
-}
-
-object NegotiatorApiCheck {
-    fun isReady(): Boolean {
-        val cfg = ConfigManager.config.aiPricing
-        return !cfg.enabled || cfg.apiKey.isNotBlank()
-    }
-
-    fun statusLine(): String {
-        val cfg = ConfigManager.config.aiPricing
-        return when {
-            !cfg.enabled -> "§7playbook (AI off)"
-            cfg.apiKey.isBlank() -> "§eplaybook only §7(AI on, no key)"
-            else -> "§aAI + playbook §7(${cfg.negotiatorModel})"
-        }
-    }
 }

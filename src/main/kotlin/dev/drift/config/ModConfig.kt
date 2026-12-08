@@ -1,17 +1,9 @@
 package dev.drift.config
 
-import dev.drift.data.pricing.LowballExcludeList
-
 data class LowballSettings(
     var lowballPercent: Int = 75,
     var maxNegotiatePercent: Int = 85,
-    var showHeldItemPanel: Boolean = false,
-    var showSessionHud: Boolean = true,
     var notableEnchantMinCoins: Long = 1_000_000L,
-    var fullyAutomaticModeEnabled: Boolean = false,
-    var automaticModeTestingOverride: Boolean = false,
-    var sellingStrategy: String = "BALANCED_SALE",
-    var buyingStrategy: String = "MODERATE_LOWBALL",
     var historicalWindowDays: Int = 7,
     /** Nth lowest price among top-3 same-star comps (1–3); default 3rd. */
     var anchorPriceRank: Int = 3,

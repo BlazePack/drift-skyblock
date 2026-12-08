@@ -15,6 +15,5 @@ object ModConstants {
 
     val MOD_ID: String = props.getProperty("id")
     val MOD_NAME: String = props.getProperty("name")
-    val DESCRIPTION: String = props.getProperty("description")
     val VERSION: String = props.getProperty("version")
 }

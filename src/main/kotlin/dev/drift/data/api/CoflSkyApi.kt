@@ -211,9 +211,6 @@ object CoflSkyApi {
         return list
     }
 
-    fun recentlySold(itemTag: String, limit: Int = 40): List<CoflAuction> =
-        soldPage(itemTag, page = 0, pageSize = limit.coerceIn(1, 80))
-
     fun soldPage(itemTag: String, page: Int, pageSize: Int = 100): List<CoflAuction> {
         val tag = itemTag.uppercase()
         val size = pageSize.coerceIn(1, 1000)
@@ -274,21 +271,6 @@ object CoflSkyApi {
         soldWindowCache[cacheKey] = CacheEntry(acc, now)
         soldCache[tag] = CacheEntry(acc.take(80), now)
         return acc
-    }
-
-    fun invalidate(tag: String) {
-        val key = tag.uppercase()
-        activeBinCache.remove(key)
-        soldCache.remove(key)
-        soldWindowCache.keys.removeIf { it.startsWith("$key:") }
-        filteredCache.keys.removeIf { it.contains(":$key:") }
-        priceSummaryCache.keys.removeIf { it.startsWith("$key:") }
-    }
-
-    fun cacheStatus(): String {
-        val active = activeBinCache.size
-        val sold = soldCache.size
-        return "Cofl AH cache: $active tags (active), $sold (sold)"
     }
 
     private fun throttle() {
@@ -415,14 +397,6 @@ object CoflSkyApi {
             val key = id.trim().lowercase().replace("-", "")
             names[key]?.let { auction.copy(sellerName = it) } ?: auction
         }
-    }
-
-    /** Resolve seller IGN when Cofl only sends [CoflAuction.auctioneerId]. */
-    fun ensureSellerName(auction: CoflAuction): CoflAuction {
-        if (!auction.sellerName.isNullOrBlank()) return auction
-        val id = auction.auctioneerId ?: return auction
-        val ign = CoflPlayerNames.resolve(id) ?: return auction
-        return auction.copy(sellerName = ign)
     }
 
     private fun parseIsoMs(raw: String?): Long? {

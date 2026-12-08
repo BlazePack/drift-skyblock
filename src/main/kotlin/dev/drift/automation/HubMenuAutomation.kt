@@ -17,7 +17,6 @@ object HubMenuAutomation {
     const val HUB_ONE_COLUMN = 1
     const val HUB_ONE_ROW = 1
     const val HUB_TWO_COLUMN = 2
-    const val HUB_TWO_ROW = 1
     const val MENU_COLUMNS = 9
 
     const val HUB_ONE_LABEL = "Hub 1"
@@ -25,10 +24,6 @@ object HubMenuAutomation {
 
     fun isChestMenuOpen(): Boolean =
         Minecraft.getInstance().screen is AbstractContainerScreen<*>
-
-    fun clickHubOne(): Boolean = clickHub(1)
-
-    fun clickHubTwo(): Boolean = clickHub(2)
 
     /**
      * Left-clicks Hub 1 or Hub 2 in the open chest menu.

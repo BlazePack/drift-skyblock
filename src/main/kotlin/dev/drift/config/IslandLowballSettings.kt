@@ -1,33 +1,18 @@
 package dev.drift.config
 
 /**
- * Full AFK island lowball loop (14-step flow). When [enabled], legacy held-item HUD paths are off.
+ * Settings for the `/drift lowball start` loop: hub adverts, island trades, negotiation, trade mode.
  */
 data class IslandLowballSettings(
-    var enabled: Boolean = false,
-    /** Hub chat template (legacy). Used if [hubAdvertTemplates] is empty. %PURSE% = purse ~100M. */
-    var hubAdvertTemplate: String = "Lowballing with %PURSE%, Visit Me!!",
     /**
      * `/drift lowball msg` — use `{purse}` for purse (100M rounded, e.g. 2.2B).
      * Separate multiple messages with `;`.
      */
     var lowballAdvertMessage: String = "Lowballing {purse}, visit me!!",
-    /** Rotating hub adverts (%PURSE%). Legacy island loop. */
-    var hubAdvertTemplates: MutableList<String> = defaultHubAdverts(),
-    /** Five (x,y,z) waypoints near hub spawn — ping-pong path, pass-through. */
+    /** Hub patrol waypoints (x,y,z) near spawn, walked in a loop. */
     var hubWaypoints: MutableList<String> = defaultHubWaypoints(),
-    /** Seconds between hub advert chat lines while waiting for visitors. */
-    var hubAdvertIntervalSeconds: Int = 10,
-    /** Walk at least this many blocks from hub spawn before first advert. */
-    var hubMinWalkBlocks: Double = 10.0,
-    /** Random walk target distance cap from spawn. */
-    var hubMaxWalkBlocks: Double = 18.0,
     /** Guests needed before `/is` during `/drift lowball start` (`/drift lowball guests`). */
     var targetVisitorCount: Int = 2,
-    /** Blocks to strafe left once when entering a hub (before any advert; no look change). */
-    var hubAdvertInitialLeftBlocks: Double = 5.0,
-    /** @deprecated No longer used — movement only happens once on lobby join. */
-    var hubAdvertStepBlocks: Double = 3.0,
     /** Hub 1 advert lines before switching to Hub 2. */
     var hubOneAdvertCount: Int = 3,
     /** Hub 2 advert lines before switching back to Hub 1. */
@@ -38,13 +23,11 @@ data class IslandLowballSettings(
     var islandWarpCommand: String = "/is",
     /** Seconds to wait after warp before sending hub advert. */
     var hubSettleSeconds: Int = 2,
-    /** Max seconds to wait for enough visitors before retrying hub advert. */
-    var visitorWaitTimeoutSeconds: Int = 300,
     /** Message sent to queued players while negotiating with someone else. */
     var queueHoldMessage: String = "one sec, finishing with someone else — you're next",
     /** Seconds to wait for visitor chat agreement during negotiation. */
     var negotiateTimeoutSeconds: Int = 120,
-    /** Agent 1 replies in public island chat (false = /msg visitor only). */
+    /** Negotiator replies in public island chat (false = /msg visitor only). */
     var negotiatorUsePublicChat: Boolean = true,
     /** Minimum ms between negotiator LLM replies (avoids spam). */
     var negotiatorReplyCooldownMs: Long = 3000L,
@@ -58,14 +41,8 @@ data class IslandLowballSettings(
     var negotiatorTypingMinMs: Long = 2600L,
     /** Cap for typing delay on long explanations. */
     var negotiatorTypingMaxMs: Long = 14_000L,
-    /** Stacked HUD panels for each incoming trade / queued visitor. */
-    var showIncomingTradeHud: Boolean = true,
     /** Panel beside trade GUI during `/drift lowball start` island phase. */
     var showTradeOverlay: Boolean = true,
-    var tradeActionDelayTicks: Int = 10,
-    var ahOpenCommand: String = "/ah",
-    /** After buy, stash item in inventory before listing (seconds to wait). */
-    var postTradeSettleSeconds: Int = 2,
     /** Seconds to keep trade open by item count (keys 1–3, key 4 = 4+ items). */
     var tradeOpenSecondsByItemCount: MutableMap<Int, Int> = defaultTradeOpenSeconds(),
     /** Ms after trade closes before negotiator speaks (~2s default per flowchart). */
@@ -117,13 +94,6 @@ data class IslandLowballSettings(
     fun isTestTradeMode(): Boolean = !isLiveTradeMode()
 
     companion object {
-        fun defaultHubAdverts(): MutableList<String> = mutableListOf(
-            "Lowballing with %PURSE%, Visit Me!!",
-            "Buying AH items — %PURSE% purse, visit my island!",
-            "Quick lowballs / fair flips — %PURSE%, warp me!",
-        )
-
-        /** Near Hub Selector / village portal (Hypixel hub spawn area). */
         fun defaultTradeOpenSeconds(): MutableMap<Int, Int> = mutableMapOf(
             1 to 3,
             2 to 5,

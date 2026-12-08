@@ -4,7 +4,6 @@ import dev.drift.util.plainText
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
 import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket
-import net.minecraft.network.protocol.game.ServerboundContainerClosePacket
 import net.minecraft.world.inventory.MenuType
 import net.minecraft.world.item.ItemStack
 import org.slf4j.LoggerFactory
@@ -15,7 +14,6 @@ object OtherInventoryData {
 
     private var currentInventory: Inventory? = null
     private var acceptItems = false
-    private var lateEvent: InventoryUpdatedEvent? = null
 
     val currentInventoryName: String
         get() = currentInventory?.title.orEmpty()
@@ -78,7 +76,6 @@ object OtherInventoryData {
                     val itemStack = packet.item
                     if (!itemStack.isEmpty) {
                         inv.items[slot] = itemStack
-                        lateEvent = InventoryUpdatedEvent(inv)
                     }
                 }
             }
@@ -109,23 +106,17 @@ object OtherInventoryData {
         close()
     }
 
-    fun onClientCloseContainer(@Suppress("UNUSED_PARAMETER") packet: ServerboundContainerClosePacket) {
-        close()
-    }
-
     fun close(title: String = currentInventoryName, reopenSameName: Boolean = false) {
         if (currentInventory != null) {
             InventoryDetector.dispatchClose(InventoryCloseEvent(title, reopenSameName))
         }
         currentInventory = null
         acceptItems = false
-        lateEvent = null
     }
 
     private fun done(inventory: Inventory) {
         val event = InventoryFullyOpenedEvent(inventory)
         InventoryDetector.dispatchFullyOpened(event)
-        inventory.fullyOpenedOnce = true
         acceptItems = false
     }
 
@@ -134,6 +125,5 @@ object OtherInventoryData {
         val title: String,
         val slotCount: Int,
         val items: MutableMap<Int, ItemStack> = mutableMapOf(),
-        var fullyOpenedOnce: Boolean = false,
     )
 }

@@ -19,19 +19,6 @@ object PlayerFacingChat {
         return text
     }
 
-    /** Short decline line for visitors; [internalReason] is logged/HUD only. */
-    fun declineMessage(internalReason: String?): String {
-        val reason = internalReason?.lowercase() ?: return "no thank you"
-        return when {
-            reason.contains("bazaar") -> "sorry i only buy ah items"
-            reason.contains("soulbound") -> "cant buy soulbound sorry"
-            reason.contains("no ah") || reason.contains("no auction") -> "not sure on price for that sorry"
-            reason.contains("no item") || reason.contains("identify") -> "cant tell what that is sorry"
-            reason.contains("below min") || reason.contains("too low") -> "too low for me sorry"
-            else -> "no thank you"
-        }
-    }
-
     /** Sanitized chat body only (no command prefix). */
     fun publicLineBody(body: String): String =
         sanitize(body).ifBlank { "no thank you" }

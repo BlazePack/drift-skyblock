@@ -7,7 +7,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import dev.drift.config.ConfigManager
 import dev.drift.automation.LowballAdvertMessages
 import dev.drift.automation.LowballStartLoop
-import dev.drift.automation.LowballTradeTiming
 import dev.drift.core.FeatureRegistry
 import dev.drift.core.ModConstants
 import dev.drift.hypixel.SkyBlockDetector
