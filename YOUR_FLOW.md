@@ -35,14 +35,14 @@ Only the negotiator (inside Agent 1) uses an LLM. It can only say prices Agent 2
 
 1. 🟡 Warp to hub, walk to Hub Selector, join Hub 1, patrol and post the advert with purse rounded **up** to 100M (`Lowballing with 1.2 Billion, Visit Me!!`).
 2. 🟡 When N visitors (default 2) have joined the island, `/is` back. If nobody comes within the timeout, re-advertise.
-   - ❌ **SERVER_FULL retry**: on `Couldn't warp you! ... (SERVER_FULL)`, stay on the selector step and retry with backoff and a max attempt count. Don't start adverts until the warp succeeds.
+   - 🟡 **SERVER_FULL retry**: retries every 30s today. ❌ Needs backoff, a max attempt count and a Hub 2 fallback.
 
 ### B. Intake and pricing (one visitor at a time)
 
 3. 🟡 Accept the first trade request. Other visitors get the hold message and wait in a queue.
 4. 🟡 Log every item in the trade GUI (name, SkyBlock ID, attributes, **item UUID**), then close the trade.
 5. 🟡 Agent 2 prices it and returns the numbers to Agent 1.
-   - ❌ **Cap the anchor by the lowest active BIN**: `effective_anchor = min(sold_comp_anchor, lowest_BIN)`.
+   - 🟡 **Anchor capped by lowest BIN and by sold median** (skipped when comps are attribute-filtered).
    - ❌ **No-price path**: if comps are too thin or too spread, politely decline instead of guessing.
 
 ### C. Negotiate and buy
@@ -65,9 +65,9 @@ Only the negotiator (inside Agent 1) uses an LLM. It can only say prices Agent 2
 | Check | Status |
 |-------|--------|
 | Item swap (different item type) | ✅ fingerprint by type and attributes |
-| Same item, different copy (e.g. weaker one with same name) | ❌ match on **item UUID**, not only attributes |
-| Wrong coin amount entered before accept | ❌ read back the coin amount in the GUI before clicking accept |
-| Other player changes the trade after we accept | ❌ re-verify on every GUI change until the trade completes |
+| Same item, different copy (e.g. weaker one with same name) | 🟡 uses item UUID when present; ❌ require it when intake had one |
+| Wrong coin amount entered before accept | ❌ TEST mode checks only ≥ 85%; LIVE never reads it back. Must match exactly before accept |
+| Other player swaps items after coins are entered | ❌ re-verify every tick until the trade completes |
 | Fake names / lore (renamed items) | ❌ trust SkyBlock ID and NBT, never the display name |
 | Untradeable or soulbound items | ❌ skip at intake |
 
@@ -89,6 +89,8 @@ Only the negotiator (inside Agent 1) uses an LLM. It can only say prices Agent 2
 ---
 
 ## Build order
+
+Full detail, file by file: [EXECUTION_PLAN.md](EXECUTION_PLAN.md).
 
 Each step goes TEST → confirmed on Hypixel → LIVE before the next.
 
