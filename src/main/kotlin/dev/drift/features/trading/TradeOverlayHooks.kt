@@ -17,7 +17,7 @@ object TradeOverlayHooks {
         ScreenEvents.AFTER_INIT.register { _, screen, _, _ ->
             if (screen !is AbstractContainerScreen<*>) return@register
 
-            ScreenEvents.afterRender(screen).register(
+            ScreenEvents.afterExtract(screen).register(
                 Identifier.fromNamespaceAndPath("drift", "lowball_trade_overlay"),
             ) { _, graphics, _, _, _ ->
                 if (!TradeOverlayUi.shouldDraw()) return@register

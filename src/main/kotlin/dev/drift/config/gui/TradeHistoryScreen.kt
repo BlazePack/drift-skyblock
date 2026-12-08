@@ -83,7 +83,7 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
         context.enableScissor(panelLeft + 1, listTop, panelLeft + DriftTheme.PANEL_WIDTH - 1, listBottom)
 
         if (rows.isEmpty()) {
-            context.drawCenteredString(
+            context.centeredText(
                 font,
                 "No offers saved yet",
                 panelLeft + DriftTheme.PANEL_WIDTH / 2,

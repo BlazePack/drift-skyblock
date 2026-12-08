@@ -18,6 +18,7 @@ d net.minecraft.client.multiplayer.ClientPacketListener 'handleOpenScreen|handle
 d net.minecraft.client.player.ClientInput '.'
 d net.minecraft.client.player.KeyboardInput '.'
 d net.minecraft.world.entity.player.Input 'Input\(|EMPTY'
+d net.minecraft.world.inventory.ContainerInput "public static final"
 d net.minecraft.client.gui.screens.inventory.AbstractContainerScreen 'leftPos|topPos|imageWidth'
 d net.fabricmc.fabric.api.client.screen.v1.ScreenEvents 'static'
 unzip -l "$mcjar" | grep -oE 'net/minecraft/world/inventory/[A-Za-z]*(Click|Input)[A-Za-z$]*\.class' >> $out
