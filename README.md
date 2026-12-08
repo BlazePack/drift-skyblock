@@ -6,7 +6,7 @@ Drift is a **fully automated Hypixel SkyBlock lowballing macro** for **Minecraft
 
 This guide covers installing the mod, using it in-game, and (if you want to extend it) working on the code.
 
-For the plan and roadmap, see **[YOUR_FLOW.md](YOUR_FLOW.md)**.
+For the plan and roadmap, see **[PLAN.md](PLAN.md)**.
 
 ---
 
