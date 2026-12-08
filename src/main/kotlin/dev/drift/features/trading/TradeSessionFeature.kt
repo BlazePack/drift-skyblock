@@ -64,8 +64,6 @@ object TradeSessionFeature {
         updateMaps()
     }
 
-    fun firstOtherStack(): ItemStack? = TradeOtherItemPicker.pickOtherPlayerItem()
-
     private fun onOpen() {
         otherItems = emptyMap()
         yourItems = emptyMap()

@@ -33,9 +33,6 @@ object TradeItemAttributes {
 
         /** Attribute map only — used for SQL `attributes_json`. */
         fun attributesJson(): String = gson.toJson(rows.associate { it.label to it.value })
-
-        fun attributeSummary(): String =
-            rows.joinToString(" · ") { "${it.label}: ${it.value}" }.take(400)
     }
 
     fun build(stack: ItemStack): ItemDetails {

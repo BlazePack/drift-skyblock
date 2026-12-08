@@ -258,30 +258,4 @@ object SkyBlockNbtReader {
 
     private fun formatEnchantKey(key: String): String =
         key.lowercase().split('_').joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } }
-
-    fun dumpKnownAttributes(extra: CompoundTag?): List<String> = dumpAllAttributes(extra, knownOnly = true)
-
-    /** Every ExtraAttributes key (sorted), with human labels where known. */
-    fun dumpAllAttributes(extra: CompoundTag?, knownOnly: Boolean = false): List<String> {
-        if (extra == null) return emptyList()
-        val skip = setOf("enchantments", "runes", "gems", "petInfo")
-        val lines = mutableListOf<String>()
-        for (key in extra.keySet().sorted()) {
-            if (key in skip) continue
-            if (knownOnly && key !in knownAttributeLabels) continue
-            val label = knownAttributeLabels[key] ?: key.replace('_', ' ')
-            val value = formatTagValue(extra.get(key)) ?: continue
-            lines += "§7$label: §f$value"
-        }
-        return lines
-    }
-
-    private fun formatTagValue(tag: Tag?): String? = when (tag) {
-        null -> null
-        is StringTag -> tag.value.takeIf { it.isNotEmpty() }
-        is NumericTag -> tag.asInt().toString()
-        is CompoundTag -> "${tag.size()} entries"
-        is ListTag -> "${tag.size} list entries"
-        else -> tag.toString()
-    }
 }

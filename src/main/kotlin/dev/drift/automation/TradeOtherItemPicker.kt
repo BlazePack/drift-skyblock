@@ -43,9 +43,6 @@ object TradeOtherItemPicker {
             ItemAnalyzer.stripColor(stack.hoverName.string)
         }
 
-    /** First real item in the other player's trade grid (legacy). */
-    fun pickOtherPlayerItem(): ItemStack? = pickAllOtherPlayerItems().firstOrNull()
-
     /** Every real item the other player placed in their 4×4 trade slots. */
     fun pickAllOtherPlayerItems(): List<ItemStack> {
         if (!TradeSessionFeature.isInTrade()) return emptyList()

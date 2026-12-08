@@ -18,14 +18,6 @@ object LowballExcludeList {
 
     fun matchesItemName(displayName: String): Boolean = matchesText(displayName)
 
-    fun promptSection(): String {
-        val list = terms().filter { it.isNotBlank() }
-        if (list.isEmpty()) return ""
-        return "excluded_items (never buy; reply ${declineLine()} only): ${list.joinToString(", ")}\n" +
-            "If the visitor asks whether you take/buy/want any excluded item, or offers one, " +
-            "say ${declineLine()} and use action decline. Do not negotiate excluded items."
-    }
-
     fun parseTermsInput(raw: String): List<String> =
         raw.split(',', ';')
             .map { it.trim().lowercase() }

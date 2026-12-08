@@ -1,5 +1,6 @@
 package dev.drift
 
+import dev.drift.automation.ClientActions
 import dev.drift.automation.IslandChatListener
 import dev.drift.automation.LowballStartLoop
 import dev.drift.data.pricing.TradeAutomationDatabase
@@ -37,10 +38,10 @@ class DriftMod : ClientModInitializer {
         var clientTick = 0L
         ClientTickEvents.END_CLIENT_TICK.register {
             clientTick++
-            SkyBlockDetector.update()
+            // SkyBlockDetector.update() already ran this tick in FeatureRegistry's tick hook (registered first).
             SkyBlockLocationDetector.tick(clientTick)
             LowballStartLoop.tick()
-            dev.drift.automation.ClientActions.tick()
+            ClientActions.tick()
         }
 
         log.info("{} ready ({} features registered)", ModConstants.MOD_NAME, FeatureRegistry.allFeatures().size)

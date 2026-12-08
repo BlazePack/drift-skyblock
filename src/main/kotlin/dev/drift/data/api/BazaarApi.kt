@@ -53,6 +53,4 @@ object BazaarApi {
     fun quickStatus(productId: String): QuickStatus? = products[productId.uppercase()]?.quickStatus
 
     fun isLoaded(): Boolean = products.isNotEmpty()
-
-    fun productCount(): Int = products.size
 }

@@ -1,6 +1,5 @@
 package dev.drift.automation
 
-import dev.drift.config.ConfigManager
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
 import net.minecraft.network.chat.Component
 
@@ -12,7 +11,7 @@ object IslandChatListener {
         registered = true
         ClientReceiveMessageEvents.ALLOW_GAME.register { message: Component, overlay: Boolean ->
             if (!overlay && shouldMonitorChat()) {
-                IslandChatBridge.onGameMessage(message)
+                IslandChatMonitor.onGameMessage(message)
             }
             true
         }

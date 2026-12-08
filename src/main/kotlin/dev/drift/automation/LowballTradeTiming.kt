@@ -26,19 +26,6 @@ object LowballTradeTiming {
     fun pricingHoldRepeatMs(): Long =
         ConfigManager.config.islandLowball.pricingHoldRepeatMs.coerceIn(5_000L, 300_000L)
 
-    fun parseTimeSpec(raw: String): Map<Int, Int>? {
-        val map = mutableMapOf<Int, Int>()
-        for (part in raw.split(';')) {
-            val segment = part.trim()
-            if (segment.isEmpty()) continue
-            val m = Regex("""(\d+)\+?\s*-\s*(\d+)""").find(segment) ?: continue
-            val key = m.groupValues[1].toIntOrNull() ?: continue
-            val sec = m.groupValues[2].toIntOrNull()?.coerceIn(1, 120) ?: continue
-            map[key] = sec
-        }
-        return map.takeIf { it.isNotEmpty() }
-    }
-
     fun formatTimeTable(): String {
         val m = ConfigManager.config.islandLowball.tradeOpenSecondsByItemCount
         val keys = m.keys.sorted()

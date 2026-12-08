@@ -4,7 +4,6 @@ import dev.drift.data.pricing.ItemAnalyzer
 import dev.drift.features.trading.TradeSessionFeature
 import dev.drift.inventory.InventoryUtils
 import dev.drift.util.CoinFormat
-import net.minecraft.world.item.ItemStack
 
 object TradeGuiAutomation {
     /** Bottom-left control in the 6-row trade chest (row 5, col 0). */
@@ -14,24 +13,6 @@ object TradeGuiAutomation {
     const val ACCEPT_SLOT = 49
 
     fun isTradeOpen(): Boolean = TradeSessionFeature.isInTrade()
-
-    fun firstOtherItem(): ItemStack? = TradeOtherItemPicker.pickOtherPlayerItem()
-
-    fun acceptTradeRequest(runCommand: String) {
-        val cmd = runCommand.trim().removePrefix("/")
-        ClientActions.runCommand(cmd)
-    }
-
-    fun clickDealButton(): Boolean {
-        if (clickAcceptSlot()) return true
-        val slot = InventoryUtils.findChestSlot { stack, lore ->
-            val name = ItemAnalyzer.stripColor(stack.hoverName.string)
-            name.contains("deal", ignoreCase = true) ||
-                lore.any { ItemAnalyzer.stripColor(it).contains("accept the trade", ignoreCase = true) }
-        } ?: return false
-        InventoryUtils.clickSlot(slot)
-        return true
-    }
 
     fun clickAddCoinsButton(): Boolean {
         InventoryUtils.clickSlot(ADD_COINS_SLOT)
@@ -65,24 +46,6 @@ object TradeGuiAutomation {
         // Must bypass the trade-menu chat deferral — this IS the coin entry.
         ClientActions.sendChatNow(CoinFormat.formatTradeEntry(targetCoins))
         return true
-    }
-
-    fun addCoinsBestEffort(targetCoins: Double, maxClicks: Int = 40): Boolean {
-        if (targetCoins <= 0.0) return true
-        if (!clickAddCoinsButton()) return false
-        var clicks = 0
-        while (clicks < maxClicks) {
-            val incrementSlot = InventoryUtils.findChestSlot { stack, lore ->
-                val lorePlain = lore.joinToString(" ") { ItemAnalyzer.stripColor(it) }
-                lorePlain.contains("lump-sum", ignoreCase = true) ||
-                    ItemAnalyzer.stripColor(stack.hoverName.string).contains("coin", ignoreCase = true)
-            }
-            if (incrementSlot == null) break
-            InventoryUtils.clickSlot(incrementSlot)
-            clicks++
-            if (currentYourCoinOffer() >= targetCoins * 0.95) return true
-        }
-        return currentYourCoinOffer() >= targetCoins * 0.90
     }
 
     fun currentYourCoinOffer(): Double {

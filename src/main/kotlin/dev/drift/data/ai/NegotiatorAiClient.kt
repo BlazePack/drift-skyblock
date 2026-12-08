@@ -99,21 +99,7 @@ object NegotiatorAiClient {
         return parseTurn(body) ?: NegotiatorTurn("one sec", NegotiatorAction.CHAT)
     }
 
-    fun visitorMessageForHistory(
-        text: String,
-        ourOffer: Double?,
-        marketEvidence: MarketEvidence?,
-    ): String {
-        val offerNote = ourOffer?.let { " (our last offer ~${it.toLong()})" }.orEmpty()
-        return text.trim() + offerNote
-    }
-
     fun looksLikeSoftAgreement(text: String): Boolean = NegotiationPlaybook.looksLikeSoftAgreement(text)
-
-    fun fallbackLine(itemName: String, estimate: PriceEstimate, offer: LowballOffer?): String {
-        if (offer == null) return "nty"
-        return NegotiationPlaybook.formatOpeningPriceLine(itemName, offer.suggestedOffer)
-    }
 
     private fun fallbackTurn(
         itemName: String,

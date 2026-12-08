@@ -9,17 +9,12 @@ import net.minecraft.world.inventory.Slot
 import net.minecraft.world.item.ItemStack
 
 object InventoryUtils {
-    fun openInventoryName(): String = OtherInventoryData.currentInventoryName
-
     fun openContainerId(): Int? {
         val gui = Minecraft.getInstance().screen as? AbstractContainerScreen<*> ?: return null
         return gui.menu.containerId
     }
 
     fun packetContainerId(): Int? = OtherInventoryData.currentWindowId
-
-    fun getItemsInOpenChest(): List<Slot> =
-        getItemsInOpenChestWithNull().filter { slot -> !slot.item.isEmpty }
 
     fun getItemsInOpenChestWithNull(): List<Slot> {
         val gui = Minecraft.getInstance().screen as? AbstractContainerScreen<*> ?: return emptyList()
@@ -42,11 +37,6 @@ object InventoryUtils {
             net.minecraft.network.protocol.game.ServerboundContainerClosePacket(containerId),
         )
         client.setScreen(null)
-    }
-
-    fun playerInventorySlots(): List<Slot> {
-        val gui = Minecraft.getInstance().screen as? AbstractContainerScreen<*> ?: return emptyList()
-        return gui.menu.slots.filter { it.container is Inventory }
     }
 
     fun findChestSlot(matcher: (ItemStack, List<String>) -> Boolean): Int? {

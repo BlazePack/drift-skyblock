@@ -37,23 +37,9 @@ object FeatureRegistry {
         }
     }
 
-    fun setEnabled(featureId: String, enabled: Boolean) {
-        val feature = features[featureId] ?: return
-        ConfigManager.config.features[featureId] = enabled
-        ConfigManager.save()
-        refreshFeature(feature)
-    }
-
     fun isFeatureEnabled(featureId: String): Boolean = featureId in enabled
 
     fun allFeatures(): List<ModFeature> = features.values.toList()
-
-    fun shutdown() {
-        for (id in enabled.toList()) {
-            features[id]?.onDisable()
-        }
-        enabled.clear()
-    }
 
     private fun refreshFeature(feature: ModFeature) {
         val wantEnabled = feature.isEnabled()

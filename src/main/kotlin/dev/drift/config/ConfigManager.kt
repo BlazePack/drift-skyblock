@@ -48,9 +48,6 @@ object ConfigManager {
         if (config.lowball.maxNegotiatePercent < config.lowball.lowballPercent) {
             config.lowball.maxNegotiatePercent = config.lowball.lowballPercent
         }
-        if (config.lowball.buyingStrategy.equals("LIGHT_NEGOTIATION", ignoreCase = true)) {
-            config.lowball.buyingStrategy = "LIGHT_LOWBALL"
-        }
         if (config.lowball.notableEnchantMinCoins < 0L) {
             config.lowball.notableEnchantMinCoins = defaults.lowball.notableEnchantMinCoins
         }
@@ -73,12 +70,6 @@ object ConfigManager {
             config.lowball.compAttributeMinValueSharePercent = defaults.lowball.compAttributeMinValueSharePercent
         }
         normalizeDynamicOfferSettings(config.lowball, defaults.lowball)
-        if (config.aiPricing.topSimilarItems !in 3..20) {
-            config.aiPricing.topSimilarItems = defaults.aiPricing.topSimilarItems
-        }
-        if (config.aiPricing.vectorDimensions !in 64..256) {
-            config.aiPricing.vectorDimensions = defaults.aiPricing.vectorDimensions
-        }
         migrateAiPricing(config.aiPricing, defaults.aiPricing)
         if (config.islandLowball.targetVisitorCount !in 1..10) {
             config.islandLowball.targetVisitorCount = defaults.islandLowball.targetVisitorCount
@@ -96,25 +87,6 @@ object ConfigManager {
     }
 
     private fun migrateIslandLowball(island: IslandLowballSettings, defaults: IslandLowballSettings) {
-        if (island.hubAdvertTemplates.isEmpty()) {
-            island.hubAdvertTemplates = mutableListOf(island.hubAdvertTemplate)
-        }
-        if (island.hubAdvertTemplates.size < 2 && defaults.hubAdvertTemplates.isNotEmpty()) {
-            for (line in defaults.hubAdvertTemplates) {
-                if (line !in island.hubAdvertTemplates) {
-                    island.hubAdvertTemplates.add(line)
-                }
-            }
-        }
-        if (island.hubAdvertIntervalSeconds !in 3..120) {
-            island.hubAdvertIntervalSeconds = defaults.hubAdvertIntervalSeconds
-        }
-        if (island.hubMinWalkBlocks !in 4.0..64.0) {
-            island.hubMinWalkBlocks = defaults.hubMinWalkBlocks
-        }
-        if (island.hubMaxWalkBlocks < island.hubMinWalkBlocks) {
-            island.hubMaxWalkBlocks = defaults.hubMaxWalkBlocks
-        }
         if (island.lowballAdvertMessage.isBlank()) {
             island.lowballAdvertMessage = defaults.lowballAdvertMessage
         }
@@ -143,48 +115,6 @@ object ConfigManager {
         }
         if (island.pricingHoldMessages.isEmpty()) {
             island.pricingHoldMessages = defaults.pricingHoldMessages.toMutableList()
-        }
-        if (island.hubAdvertInitialLeftBlocks !in 0.5..20.0) {
-            island.hubAdvertInitialLeftBlocks = defaults.hubAdvertInitialLeftBlocks
-        }
-        if (island.hubAdvertStepBlocks !in 0.5..20.0) {
-            island.hubAdvertStepBlocks = defaults.hubAdvertStepBlocks
-        }
-        if (island.hubOneAdvertCount !in 1..10) {
-            island.hubOneAdvertCount = defaults.hubOneAdvertCount
-        }
-        if (island.hubTwoAdvertCount !in 1..10) {
-            island.hubTwoAdvertCount = defaults.hubTwoAdvertCount
-        }
-        if (island.hubAdvertInitialLeftBlocks !in 0.5..20.0) {
-            island.hubAdvertInitialLeftBlocks = defaults.hubAdvertInitialLeftBlocks
-        }
-        if (island.hubAdvertStepBlocks !in 0.5..20.0) {
-            island.hubAdvertStepBlocks = defaults.hubAdvertStepBlocks
-        }
-        if (island.hubOneAdvertCount !in 1..10) {
-            island.hubOneAdvertCount = defaults.hubOneAdvertCount
-        }
-        if (island.hubTwoAdvertCount !in 1..10) {
-            island.hubTwoAdvertCount = defaults.hubTwoAdvertCount
-        }
-        if (island.hubAdvertInitialLeftBlocks !in 0.5..20.0) {
-            island.hubAdvertInitialLeftBlocks = defaults.hubAdvertInitialLeftBlocks
-        }
-        if (island.hubAdvertStepBlocks !in 0.5..20.0) {
-            island.hubAdvertStepBlocks = defaults.hubAdvertStepBlocks
-        }
-        if (island.hubOneAdvertCount !in 1..10) {
-            island.hubOneAdvertCount = defaults.hubOneAdvertCount
-        }
-        if (island.hubTwoAdvertCount !in 1..10) {
-            island.hubTwoAdvertCount = defaults.hubTwoAdvertCount
-        }
-        if (island.hubAdvertInitialLeftBlocks !in 0.5..20.0) {
-            island.hubAdvertInitialLeftBlocks = defaults.hubAdvertInitialLeftBlocks
-        }
-        if (island.hubAdvertStepBlocks !in 0.5..20.0) {
-            island.hubAdvertStepBlocks = defaults.hubAdvertStepBlocks
         }
         if (island.hubOneAdvertCount !in 1..10) {
             island.hubOneAdvertCount = defaults.hubOneAdvertCount
@@ -332,18 +262,6 @@ object ConfigManager {
     }
 
     private fun migrateAiPricing(ai: AiPricingSettings, defaults: AiPricingSettings) {
-        if (ai.pricingPrompt.isBlank() && ai.userPrompt.isNotBlank()) {
-            ai.pricingPrompt = ai.userPrompt
-        }
-        if (ai.pricingPrompt.isBlank()) {
-            ai.pricingPrompt = defaults.pricingPrompt
-        }
-        if (ai.pricingModel.isBlank()) {
-            ai.pricingModel = defaults.pricingModel
-        }
-        if (ai.pricingModel == "gpt-4o-mini") {
-            ai.pricingModel = defaults.pricingModel
-        }
         if (ai.negotiatorModel.isBlank()) {
             ai.negotiatorModel = defaults.negotiatorModel
         }

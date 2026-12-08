@@ -32,19 +32,8 @@ data class PriceEstimate(
     val internalId: String?,
     val notes: List<String> = emptyList(),
     val anchorPrice: Double = fairValue,
-    val weeklyAvgPrice: Double? = null,
-    val avgStock24h: Double? = null,
-    val snapshotPoints7d: Int = 0,
     val blockReason: PricingBlockReason = PricingBlockReason.NONE,
-    val ahCompCount: Int = 0,
-    val ahCompLow: Double? = null,
-    val ahCompHigh: Double? = null,
-) {
-    val isActionable: Boolean
-        get() = blockReason == PricingBlockReason.NONE &&
-            confidence != PricingConfidence.UNKNOWN &&
-            fairValue > 0.0
-}
+)
 
 data class LowballOffer(
     val suggestedOffer: Double,
@@ -56,13 +45,8 @@ data class LowballOffer(
     val expectedProfitAtSuggested: Double,
     val expectedProfitAtMax: Double,
     val confidence: PricingConfidence,
-    val riskTier: String = "REGULAR",
-    val reasonFlags: List<String> = emptyList(),
     val aiReasoning: String = "",
-) {
-    val profitMarginSuggested: Double
-        get() = if (fairValue <= 0.0) 0.0 else (fairValue - suggestedOffer) / fairValue * 100.0
-}
+)
 
 data class AnalyzedItem(
     val displayName: String,

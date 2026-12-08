@@ -2,7 +2,6 @@ package dev.drift.render
 
 import net.minecraft.client.gui.Font
 import net.minecraft.client.gui.GuiGraphics
-import net.minecraft.network.chat.Component
 
 /** Draws legacy §-colored strings the same way as other Drift HUD panels. */
 object DriftGuiText {
