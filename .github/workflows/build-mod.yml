@@ -49,11 +49,7 @@ jobs:
           done
           echo "total error lines: $(wc -l < errs.txt)"
 
-      - name: TEMP dump API signatures (26.2 port)
-        if: always()
-        run: bash scripts/ci-dump-api.sh
-
-      - name: Collect remapped mod JAR
+      - name: Collect mod JAR
         id: jar
         run: |
           set -euo pipefail
@@ -67,7 +63,7 @@ jobs:
             esac
           done
           if [ "${#filtered[@]}" -eq 0 ]; then
-            echo "No remapped Drift JAR found under build/libs/" >&2
+            echo "No Drift JAR found under build/libs/" >&2
             ls -la build/libs/ || true
             exit 1
           fi

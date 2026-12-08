@@ -1,6 +1,6 @@
 # Drift — How to Use
 
-Drift is a **fully automated Hypixel SkyBlock lowballing macro** for **Minecraft 1.21.9** (Fabric): hub adverts → island intake → market pricing → LLM negotiation → verified trade → AH listing.
+Drift is a **fully automated Hypixel SkyBlock lowballing macro** for **Minecraft 26.2** (Fabric): hub adverts → island intake → market pricing → LLM negotiation → verified trade → AH listing.
 
 **Full product description:** **[PRODUCT.md](PRODUCT.md)**
 
@@ -16,15 +16,15 @@ For the engineering roadmap, see **[PLAN.md](PLAN.md)**.
 
 | Requirement | Notes |
 |-------------|--------|
-| Minecraft **1.21.9** | Must match exactly (Hypixel SkyBlock) |
-| **Fabric Loader** 0.17.0+ | Required by Fabric API for 1.21.9 — upgrade in Modrinth if you were on 0.16.x |
-| **Fabric API** | Use a build for 1.21.9 (e.g. `0.134.1+1.21.9`) |
+| Minecraft **26.2** | Must match exactly |
+| **Fabric Loader** 0.19.0+ | Java 25 |
+| **Fabric API** + **Fabric Language Kotlin** | Builds for 26.2 (e.g. Fabric API `0.161.0+26.2`) |
 | **Fabric Language Kotlin** | Required because Drift is written in Kotlin |
 | **Drift JAR** | `drift-0.1.4.jar` from `build/libs/` after building |
 
 ### Steps
 
-1. Install Fabric for Minecraft **1.21.9** if you have not already.
+1. Install Fabric for Minecraft **26.2** if you have not already.
 2. Open your Minecraft **mods** folder:
    - **Modrinth App:** instance → right-click → *Open folder* → `mods`
    - **macOS (default):** `~/Library/Application Support/minecraft/mods`
@@ -36,7 +36,7 @@ For the engineering roadmap, see **[PLAN.md](PLAN.md)**.
 
 ### If the game says “Incompatible mods”
 
-Your Drift JAR must match your Minecraft and Loader versions. Drift **0.1.4** targets **1.21.9** and **Loader 0.17.0+**. Remove any older Drift JARs from your mods folder.
+Your Drift JAR must match your Minecraft and Loader versions. Drift **0.3.0** targets **26.2** and **Loader 0.19.0+**. Remove any older Drift JARs from your mods folder.
 
 ---
 
@@ -146,7 +146,7 @@ Run **`/drift`** to see both values. If SkyBlock shows `false` on SkyBlock, dete
 
 | Problem | What to try |
 |---------|-------------|
-| Game crashes on launch with “Incompatible mods” | Use Minecraft **1.21.9**, Loader **0.17.0+**, and **Drift 0.1.4**. Fabric API 0.134+ for 1.21.9 needs Loader 0.17+, not 0.16. Delete older Drift JARs. |
+| Game crashes on launch with “Incompatible mods” | Use Minecraft **26.2**, Loader **0.19.0+**, and **Drift 0.3.0** with Fabric API and Fabric Language Kotlin builds for 26.2. Delete older Drift JARs. |
 | Drift does not appear in mod list | Confirm the JAR is in `mods/` and Fabric Loader is installed. |
 | No HUD label | Enable **HUD Overlay** in `/drift config` or run `/drift toggle hud_overlay`. |
 | Commands do nothing | Client commands need a world loaded; open a singleplayer world or join a server first. |
@@ -221,4 +221,4 @@ SkyHanni is included only as a **reference** for ideas and patterns — it is ne
 
 ## Version
 
-Current version: **0.2.0** — Minecraft **1.21.9**, Fabric Loader **0.17.0+**
+Current version: **0.3.0** — Minecraft **26.2**, Fabric Loader **0.19.0+**
