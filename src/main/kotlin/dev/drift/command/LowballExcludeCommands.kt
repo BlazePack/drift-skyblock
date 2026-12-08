@@ -4,16 +4,16 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.arguments.StringArgumentType
 import dev.drift.config.ConfigManager
 import dev.drift.data.pricing.LowballExcludeList
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
 
 object LowballExcludeCommands {
     fun attach(parent: LiteralArgumentBuilder<FabricClientCommandSource>) {
         parent.then(
-            ClientCommandManager.literal("exclude")
+            ClientCommands.literal("exclude")
                 .then(
-                    ClientCommandManager.literal("reset").executes { ctx ->
+                    ClientCommands.literal("reset").executes { ctx ->
                         LowballExcludeList.resetToDefaults()
                         ConfigManager.save()
                         ctx.source.sendFeedback(
@@ -25,9 +25,9 @@ object LowballExcludeCommands {
                     },
                 )
                 .then(
-                    ClientCommandManager.literal("set")
+                    ClientCommands.literal("set")
                         .then(
-                            ClientCommandManager.argument("items", StringArgumentType.greedyString())
+                            ClientCommands.argument("items", StringArgumentType.greedyString())
                                 .executes { ctx ->
                                     val raw = StringArgumentType.getString(ctx, "items")
                                     val terms = LowballExcludeList.parseTermsInput(raw)

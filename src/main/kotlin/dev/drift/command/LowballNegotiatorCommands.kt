@@ -8,7 +8,7 @@ import dev.drift.automation.IslandTradeSessionManager
 import dev.drift.automation.LowballTradeTiming
 import dev.drift.automation.NegotiatorApiCheck
 import dev.drift.config.ConfigManager
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
 
@@ -20,9 +20,9 @@ object LowballNegotiatorCommands {
     }
 
     private fun openingCommands(): LiteralArgumentBuilder<FabricClientCommandSource> =
-        ClientCommandManager.literal("opening")
+        ClientCommands.literal("opening")
             .then(
-                ClientCommandManager.literal("offer").executes { ctx ->
+                ClientCommands.literal("offer").executes { ctx ->
                     island().negotiatorOpeningMode = "OFFER"
                     ConfigManager.save()
                     ctx.source.sendFeedback(
@@ -32,7 +32,7 @@ object LowballNegotiatorCommands {
                 },
             )
             .then(
-                ClientCommandManager.literal("price").executes { ctx ->
+                ClientCommands.literal("price").executes { ctx ->
                     island().negotiatorOpeningMode = "PRICE_LINE"
                     ConfigManager.save()
                     ctx.source.sendFeedback(
@@ -44,9 +44,9 @@ object LowballNegotiatorCommands {
                 },
             )
             .then(
-                ClientCommandManager.literal("word")
+                ClientCommands.literal("word")
                     .then(
-                        ClientCommandManager.argument("text", StringArgumentType.greedyString())
+                        ClientCommands.argument("text", StringArgumentType.greedyString())
                             .executes { ctx ->
                                 island().negotiatorOpeningWord =
                                     StringArgumentType.getString(ctx, "text").trim().ifBlank { "offer" }
@@ -60,9 +60,9 @@ object LowballNegotiatorCommands {
                     ),
             )
             .then(
-                ClientCommandManager.literal("template")
+                ClientCommands.literal("template")
                     .then(
-                        ClientCommandManager.argument("text", StringArgumentType.greedyString())
+                        ClientCommands.argument("text", StringArgumentType.greedyString())
                             .executes { ctx ->
                                 island().negotiatorOpeningPriceTemplate =
                                     StringArgumentType.getString(ctx, "text").trim()
@@ -77,9 +77,9 @@ object LowballNegotiatorCommands {
                     ),
             )
             .then(
-                ClientCommandManager.literal("refuse")
+                ClientCommands.literal("refuse")
                     .then(
-                        ClientCommandManager.argument("text", StringArgumentType.greedyString())
+                        ClientCommands.argument("text", StringArgumentType.greedyString())
                             .executes { ctx ->
                                 island().negotiatorOfferFirstRefusal =
                                     StringArgumentType.getString(ctx, "text").trim().ifBlank { "no you" }
@@ -101,9 +101,9 @@ object LowballNegotiatorCommands {
                     },
             )
             .then(
-                ClientCommandManager.literal("counter")
+                ClientCommands.literal("counter")
                     .then(
-                        ClientCommandManager.argument("text", StringArgumentType.greedyString())
+                        ClientCommands.argument("text", StringArgumentType.greedyString())
                             .executes { ctx ->
                                 island().negotiatorAskCounterTemplate =
                                     StringArgumentType.getString(ctx, "text").trim()
@@ -145,17 +145,17 @@ object LowballNegotiatorCommands {
             }
 
     private fun negotiatorCommands(): LiteralArgumentBuilder<FabricClientCommandSource> =
-        ClientCommandManager.literal("negotiator")
+        ClientCommands.literal("negotiator")
             .then(
-                ClientCommandManager.literal("settings").executes { ctx ->
+                ClientCommands.literal("settings").executes { ctx ->
                     sendSettingsSummary(ctx.source)
                     1
                 },
             )
             .then(
-                ClientCommandManager.literal("public")
+                ClientCommands.literal("public")
                     .then(
-                        ClientCommandManager.argument("enabled", BoolArgumentType.bool())
+                        ClientCommands.argument("enabled", BoolArgumentType.bool())
                             .executes { ctx ->
                                 island().negotiatorUsePublicChat = BoolArgumentType.getBool(ctx, "enabled")
                                 ConfigManager.save()
@@ -175,9 +175,9 @@ object LowballNegotiatorCommands {
                     },
             )
             .then(
-                ClientCommandManager.literal("timeout")
+                ClientCommands.literal("timeout")
                     .then(
-                        ClientCommandManager.argument("sec", IntegerArgumentType.integer(30, 600))
+                        ClientCommands.argument("sec", IntegerArgumentType.integer(30, 600))
                             .executes { ctx ->
                                 island().negotiateTimeoutSeconds = IntegerArgumentType.getInteger(ctx, "sec")
                                 ConfigManager.save()
@@ -198,9 +198,9 @@ object LowballNegotiatorCommands {
                     },
             )
             .then(
-                ClientCommandManager.literal("idle")
+                ClientCommands.literal("idle")
                     .then(
-                        ClientCommandManager.argument("sec", IntegerArgumentType.integer(10, 600))
+                        ClientCommands.argument("sec", IntegerArgumentType.integer(10, 600))
                             .executes { ctx ->
                                 island().negotiatorIdleKickMs =
                                     IntegerArgumentType.getInteger(ctx, "sec") * 1000L
@@ -224,9 +224,9 @@ object LowballNegotiatorCommands {
                     },
             )
             .then(
-                ClientCommandManager.literal("cooldown")
+                ClientCommands.literal("cooldown")
                     .then(
-                        ClientCommandManager.argument("ms", IntegerArgumentType.integer(0, 30_000))
+                        ClientCommands.argument("ms", IntegerArgumentType.integer(0, 30_000))
                             .executes { ctx ->
                                 island().negotiatorReplyCooldownMs =
                                     IntegerArgumentType.getInteger(ctx, "ms").toLong()
@@ -248,9 +248,9 @@ object LowballNegotiatorCommands {
                     },
             )
             .then(
-                ClientCommandManager.literal("queue")
+                ClientCommands.literal("queue")
                     .then(
-                        ClientCommandManager.argument("text", StringArgumentType.greedyString())
+                        ClientCommands.argument("text", StringArgumentType.greedyString())
                             .executes { ctx ->
                                 island().queueHoldMessage =
                                     StringArgumentType.getString(ctx, "text").trim()
@@ -272,9 +272,9 @@ object LowballNegotiatorCommands {
                     },
             )
             .then(
-                ClientCommandManager.literal("nudge")
+                ClientCommands.literal("nudge")
                     .then(
-                        ClientCommandManager.argument("text", StringArgumentType.greedyString())
+                        ClientCommands.argument("text", StringArgumentType.greedyString())
                             .executes { ctx ->
                                 island().tradeRequestNudgeTemplate =
                                     StringArgumentType.getString(ctx, "text").trim().ifBlank { "trade me" }

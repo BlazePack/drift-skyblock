@@ -10,7 +10,7 @@ import dev.drift.automation.LowballStartLoop
 import dev.drift.core.FeatureRegistry
 import dev.drift.core.ModConstants
 import dev.drift.hypixel.SkyBlockDetector
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
@@ -24,25 +24,25 @@ object DriftCommand {
 
     private fun registerCommands(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
         dispatcher.register(
-            ClientCommandManager.literal(ModConstants.MOD_ID)
+            ClientCommands.literal(ModConstants.MOD_ID)
                 .executes {
                     sendCommandHelp(it.source)
                     1
                 }
                 .then(
-                    ClientCommandManager.literal("help").executes {
+                    ClientCommands.literal("help").executes {
                         sendCommandHelp(it.source)
                         1
                     },
                 )
                 .then(
-                    ClientCommandManager.literal("features").executes {
+                    ClientCommands.literal("features").executes {
                         sendFeatureList(it.source)
                         1
                     },
                 )
                 .then(
-                    ClientCommandManager.literal("config").executes {
+                    ClientCommands.literal("config").executes {
                         it.source.sendFeedback(
                             Component.literal("§7Settings UI is not enabled yet."),
                         )
@@ -54,9 +54,9 @@ object DriftCommand {
     }
 
     private fun lowballCommands(): LiteralArgumentBuilder<FabricClientCommandSource> {
-        val root = ClientCommandManager.literal("lowball")
+        val root = ClientCommands.literal("lowball")
                 .then(
-                    ClientCommandManager.literal("start").executes { ctx ->
+                    ClientCommands.literal("start").executes { ctx ->
                                 LowballStartLoop.start()
                                 ctx.source.sendFeedback(
                                     Component.literal(
@@ -67,16 +67,16 @@ object DriftCommand {
                             },
                         )
                         .then(
-                            ClientCommandManager.literal("stop").executes { ctx ->
+                            ClientCommands.literal("stop").executes { ctx ->
                                 LowballStartLoop.stop()
                                 ctx.source.sendFeedback(Component.literal("§eLowball stopped."))
                                 1
                             },
                         )
                         .then(
-                            ClientCommandManager.literal("msg")
+                            ClientCommands.literal("msg")
                                 .then(
-                                    ClientCommandManager.argument("text", StringArgumentType.greedyString())
+                                    ClientCommands.argument("text", StringArgumentType.greedyString())
                                         .executes { ctx ->
                                             val raw = StringArgumentType.getString(ctx, "text")
                                             LowballAdvertMessages.setRawMessage(raw)
@@ -97,9 +97,9 @@ object DriftCommand {
                                 },
                         )
                         .then(
-                            ClientCommandManager.literal("guests")
+                            ClientCommands.literal("guests")
                                 .then(
-                                    ClientCommandManager.argument(
+                                    ClientCommands.argument(
                                         "count",
                                         IntegerArgumentType.integer(1, 3),
                                     ).executes { ctx ->
@@ -127,9 +127,9 @@ object DriftCommand {
                                 },
                         )
                         .then(
-                            ClientCommandManager.literal("anchorprice")
+                            ClientCommands.literal("anchorprice")
                                 .then(
-                                    ClientCommandManager.argument(
+                                    ClientCommands.argument(
                                         "rank",
                                         IntegerArgumentType.integer(1, 10),
                                     ).executes { ctx ->
@@ -167,7 +167,7 @@ object DriftCommand {
                                 },
                         )
                         .then(
-                            ClientCommandManager.literal("status").executes { ctx ->
+                            ClientCommands.literal("status").executes { ctx ->
                                 val running = LowballStartLoop.isRunning()
                                 ctx.source.sendFeedback(
                                     Component.literal(

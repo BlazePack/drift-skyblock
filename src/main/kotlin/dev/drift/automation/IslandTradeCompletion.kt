@@ -1,5 +1,6 @@
 package dev.drift.automation
 
+import dev.drift.compat.displayClientMessage
 import dev.drift.config.ConfigManager
 import dev.drift.data.pricing.BundleOfferCalculator
 import dev.drift.data.pricing.TradeAutomationDatabase

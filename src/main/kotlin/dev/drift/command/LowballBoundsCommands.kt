@@ -5,36 +5,36 @@ import com.mojang.brigadier.arguments.StringArgumentType
 import dev.drift.config.ConfigManager
 import dev.drift.data.pricing.OfferValueBounds
 import dev.drift.util.CoinFormat
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
 
 object LowballBoundsCommands {
     fun attach(parent: LiteralArgumentBuilder<FabricClientCommandSource>) {
         parent.then(
-            ClientCommandManager.literal("bounds")
+            ClientCommands.literal("bounds")
                 .then(
-                    ClientCommandManager.literal("set-min")
+                    ClientCommands.literal("set-min")
                         .then(
-                            ClientCommandManager.argument("amount", StringArgumentType.word())
+                            ClientCommands.argument("amount", StringArgumentType.word())
                                 .executes { ctx -> setBound(ctx.source, StringArgumentType.getString(ctx, "amount")) {
                                     ConfigManager.config.lowball.minAcceptAnchorCoins = it
                                 } },
                         ),
                 )
                 .then(
-                    ClientCommandManager.literal("set-max")
+                    ClientCommands.literal("set-max")
                         .then(
-                            ClientCommandManager.argument("amount", StringArgumentType.word())
+                            ClientCommands.argument("amount", StringArgumentType.word())
                                 .executes { ctx -> setBound(ctx.source, StringArgumentType.getString(ctx, "amount")) {
                                     ConfigManager.config.lowball.maxPayCoins = it
                                 } },
                         ),
                 )
                 .then(
-                    ClientCommandManager.argument("min", StringArgumentType.word())
+                    ClientCommands.argument("min", StringArgumentType.word())
                         .then(
-                            ClientCommandManager.argument("max", StringArgumentType.word())
+                            ClientCommands.argument("max", StringArgumentType.word())
                                 .executes { ctx ->
                                     val minRaw = StringArgumentType.getString(ctx, "min")
                                     val maxRaw = StringArgumentType.getString(ctx, "max")

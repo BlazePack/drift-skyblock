@@ -3,18 +3,18 @@ package dev.drift.command
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.arguments.LongArgumentType
 import dev.drift.data.pricing.IslandSessionLogDatabase
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
 
 object LowballSessionLogCommands {
     fun attach(parent: LiteralArgumentBuilder<FabricClientCommandSource>) {
         parent.then(
-            ClientCommandManager.literal("sessions")
+            ClientCommands.literal("sessions")
                 .then(
-                    ClientCommandManager.literal("show")
+                    ClientCommands.literal("show")
                         .then(
-                            ClientCommandManager.argument("id", LongArgumentType.longArg(1))
+                            ClientCommands.argument("id", LongArgumentType.longArg(1))
                                 .executes { ctx ->
                                     val id = LongArgumentType.getLong(ctx, "id")
                                     val events = IslandSessionLogDatabase.eventsForSession(id, 40)

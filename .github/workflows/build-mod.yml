@@ -39,10 +39,15 @@ jobs:
       - name: Report compile errors as annotation
         if: failure()
         run: |
-          errs=$(grep -E '^e: |error:|FAILURE|What went wrong|Could not|> ' build.log | grep -v '^> Task' | head -150 || true)
-          [ -z "$errs" ] && errs=$(tail -60 build.log)
-          msg=$(printf '%s' "$errs" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
-          echo "::error title=Build errors::$msg"
+          grep -E '^e: |error:|What went wrong|Could not|^> ' build.log | grep -v '^> Task' \
+            | sed -e 's#file:///home/runner/work/drift-skyblock/drift-skyblock/src/main/##' > errs.txt || true
+          [ -s errs.txt ] || tail -60 build.log > errs.txt
+          split -l 20 errs.txt chunk_
+          for f in $(ls chunk_* | head -10); do
+            msg=$(sed -e 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Build errors::$msg"
+          done
+          echo "total error lines: $(wc -l < errs.txt)"
 
       - name: Collect remapped mod JAR
         id: jar

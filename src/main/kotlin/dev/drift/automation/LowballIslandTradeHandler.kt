@@ -1,5 +1,6 @@
 package dev.drift.automation
 
+import dev.drift.compat.displayClientMessage
 import dev.drift.core.ModConstants
 import dev.drift.data.pricing.AnchorPriceService
 import dev.drift.data.pricing.LowballExcludeList

@@ -1,5 +1,6 @@
 package dev.drift.data.pricing
 
+import dev.drift.compat.displayClientMessage
 import dev.drift.config.ConfigManager
 import dev.drift.core.ModConstants
 import dev.drift.data.api.CoflSkyApi

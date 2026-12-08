@@ -6,31 +6,31 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import dev.drift.config.ConfigManager
 import dev.drift.util.CoinFormat
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
 
 object LowballOfferCommands {
     fun attach(parent: LiteralArgumentBuilder<FabricClientCommandSource>) {
         parent.then(
-            ClientCommandManager.literal("offer")
+            ClientCommands.literal("offer")
                 .then(
-                    ClientCommandManager.literal("first")
+                    ClientCommands.literal("first")
                         .then(minMaxPercent("min", ::setFirstMin))
                         .then(minMaxPercent("max", ::setFirstMax)),
                 )
                 .then(
-                    ClientCommandManager.literal("max")
+                    ClientCommands.literal("max")
                         .then(minMaxPercent("min", ::setMaxMin))
                         .then(minMaxPercent("max", ::setMaxMax)),
                 )
                 .then(
-                    ClientCommandManager.literal("price")
+                    ClientCommands.literal("price")
                         .then(priceBound("low", ::setPriceLow))
                         .then(priceBound("high", ::setPriceHigh)),
                 )
                 .then(
-                    ClientCommandManager.literal("selltime")
+                    ClientCommands.literal("selltime")
                         .then(sellHours("fast", ::setSellFast))
                         .then(sellHours("slow", ::setSellSlow)),
                 )
@@ -45,9 +45,9 @@ object LowballOfferCommands {
         label: String,
         setter: (Int) -> Unit,
     ): LiteralArgumentBuilder<FabricClientCommandSource> =
-        ClientCommandManager.literal(label)
+        ClientCommands.literal(label)
             .then(
-                ClientCommandManager.argument("percent", IntegerArgumentType.integer(40, 99))
+                ClientCommands.argument("percent", IntegerArgumentType.integer(40, 99))
                     .executes { ctx ->
                         val pct = IntegerArgumentType.getInteger(ctx, "percent")
                         setter(pct)
@@ -61,9 +61,9 @@ object LowballOfferCommands {
         label: String,
         setter: (Long) -> Unit,
     ): LiteralArgumentBuilder<FabricClientCommandSource> =
-        ClientCommandManager.literal(label)
+        ClientCommands.literal(label)
             .then(
-                ClientCommandManager.argument("amount", StringArgumentType.word())
+                ClientCommands.argument("amount", StringArgumentType.word())
                     .executes { ctx ->
                         val raw = StringArgumentType.getString(ctx, "amount")
                         val coins = CoinFormat.parse(raw)
@@ -81,9 +81,9 @@ object LowballOfferCommands {
         label: String,
         setter: (Double) -> Unit,
     ): LiteralArgumentBuilder<FabricClientCommandSource> =
-        ClientCommandManager.literal(label)
+        ClientCommands.literal(label)
             .then(
-                ClientCommandManager.argument("hours", DoubleArgumentType.doubleArg(0.5, 720.0))
+                ClientCommands.argument("hours", DoubleArgumentType.doubleArg(0.5, 720.0))
                     .executes { ctx ->
                         val hours = DoubleArgumentType.getDouble(ctx, "hours")
                         setter(hours)

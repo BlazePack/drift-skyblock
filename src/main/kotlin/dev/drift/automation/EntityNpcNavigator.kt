@@ -128,7 +128,7 @@ object EntityNpcNavigator {
         entity: Entity,
     ): Boolean {
         val gameMode = client.gameMode ?: return false
-        val result = gameMode.interact(player, entity, InteractionHand.MAIN_HAND)
+        val result = gameMode.interact(player, entity, net.minecraft.world.phys.EntityHitResult(entity), InteractionHand.MAIN_HAND)
         return result.consumesAction()
     }
 
