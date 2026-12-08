@@ -23,7 +23,7 @@ object HubMenuAutomation {
     const val HUB_TWO_LABEL = "Hub 2"
 
     fun isChestMenuOpen(): Boolean =
-        Minecraft.getInstance().screen is AbstractContainerScreen<*>
+        Minecraft.getInstance().gui.screen() is AbstractContainerScreen<*>
 
     /**
      * Left-clicks Hub 1 or Hub 2 in the open chest menu.

@@ -4,16 +4,16 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.arguments.StringArgumentType
 import dev.drift.config.ConfigManager
 import dev.drift.data.ai.LowballConfigureAgent
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
 
 object LowballConfigureCommands {
     fun attach(parent: LiteralArgumentBuilder<FabricClientCommandSource>) {
         parent.then(
-            ClientCommandManager.literal("configure")
+            ClientCommands.literal("configure")
                 .then(
-                    ClientCommandManager.argument("instruction", StringArgumentType.greedyString())
+                    ClientCommands.argument("instruction", StringArgumentType.greedyString())
                         .executes { ctx ->
                             val text = StringArgumentType.getString(ctx, "instruction").trim()
                             if (text.isEmpty()) {

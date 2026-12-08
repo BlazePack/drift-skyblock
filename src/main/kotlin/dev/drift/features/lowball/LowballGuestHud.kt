@@ -6,7 +6,7 @@ import dev.drift.config.ConfigManager
 import dev.drift.core.feature.HudRenderContext
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 
 /** Top-right: guest count vs target while lowball is running. */
 object LowballGuestHud {
@@ -34,14 +34,14 @@ object LowballGuestHud {
         drawPanel(context.graphics, Minecraft.getInstance().font, x, y, lines, height)
     }
 
-    private fun drawPanel(graphics: GuiGraphics, font: Font, x: Int, y: Int, lines: List<String>, height: Int) {
+    private fun drawPanel(graphics: GuiGraphicsExtractor, font: Font, x: Int, y: Int, lines: List<String>, height: Int) {
         graphics.fill(x, y, x + PANEL_WIDTH, y + height, BG)
         graphics.fill(x, y, x + PANEL_WIDTH, y + 1, BORDER)
 
         var textY = y + PAD
         for ((i, line) in lines.withIndex()) {
             val color = if (i == 1) COUNT_COLOR else 0xFFFFFF
-            graphics.drawString(font, line, x + PAD, textY, color, true)
+            graphics.text(font, line, x + PAD, textY, color, true)
             textY += LINE
         }
     }

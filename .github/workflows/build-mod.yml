@@ -21,20 +21,35 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
           cache: gradle
 
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
 
-      - name: Build (tests + remapped mod JAR)
-        run: ./gradlew build --no-daemon --stacktrace
+      - name: Build (tests + mod JAR)
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
 
-      - name: Collect remapped mod JAR
+      - name: Report compile errors as annotation
+        if: failure()
+        run: |
+          grep -E '^e: |error:|What went wrong|Could not|^> ' build.log | grep -v '^> Task' \
+            | sed -e 's#file:///home/runner/work/drift-skyblock/drift-skyblock/src/main/##' > errs.txt || true
+          [ -s errs.txt ] || tail -60 build.log > errs.txt
+          split -l 20 errs.txt chunk_
+          for f in $(ls chunk_* | head -10); do
+            msg=$(sed -e 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Build errors::$msg"
+          done
+          echo "total error lines: $(wc -l < errs.txt)"
+
+      - name: Collect mod JAR
         id: jar
         run: |
           set -euo pipefail
@@ -48,7 +63,7 @@ jobs:
             esac
           done
           if [ "${#filtered[@]}" -eq 0 ]; then
-            echo "No remapped Drift JAR found under build/libs/" >&2
+            echo "No Drift JAR found under build/libs/" >&2
             ls -la build/libs/ || true
             exit 1
           fi

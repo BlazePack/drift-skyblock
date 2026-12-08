@@ -7,7 +7,7 @@ import dev.drift.features.trading.LowballTradePanelState.PricingState
 import dev.drift.render.DriftGuiText
 import dev.drift.features.trading.TradeSessionFeature
 import net.minecraft.client.gui.Font
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 
 /** Pricing panel beside trade GUI: item name(s) + first / max / sell only. */
@@ -24,7 +24,7 @@ object TradeOverlayUi {
             TradeSessionFeature.isInTrade()
 
     fun drawBesideTradeScreen(
-        graphics: GuiGraphics,
+        graphics: GuiGraphicsExtractor,
         font: Font,
         @Suppress("UNUSED_PARAMETER") screen: AbstractContainerScreen<*>,
         panelX: Int,
@@ -85,11 +85,11 @@ object TradeOverlayUi {
 
     private sealed interface OverlayLine {
         fun height(lineH: Int): Int
-        fun draw(graphics: GuiGraphics, font: Font, x: Int, y: Int, lineH: Int): Int
+        fun draw(graphics: GuiGraphicsExtractor, font: Font, x: Int, y: Int, lineH: Int): Int
 
         data class Plain(val text: String, val color: Int) : OverlayLine {
             override fun height(lineH: Int) = lineH
-            override fun draw(graphics: GuiGraphics, font: Font, x: Int, y: Int, lineH: Int): Int {
+            override fun draw(graphics: GuiGraphicsExtractor, font: Font, x: Int, y: Int, lineH: Int): Int {
                 DriftGuiText.drawLine(graphics, font, x, y, text, color)
                 return lineH
             }
@@ -97,7 +97,7 @@ object TradeOverlayUi {
 
         data class LabelValue(val label: String, val value: String) : OverlayLine {
             override fun height(lineH: Int) = lineH
-            override fun draw(graphics: GuiGraphics, font: Font, x: Int, y: Int, lineH: Int): Int {
+            override fun draw(graphics: GuiGraphicsExtractor, font: Font, x: Int, y: Int, lineH: Int): Int {
                 DriftGuiText.drawLabelValue(graphics, font, x, y, label, value)
                 return lineH
             }

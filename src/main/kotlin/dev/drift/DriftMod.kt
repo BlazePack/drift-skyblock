@@ -17,7 +17,9 @@ import dev.drift.hypixel.SkyBlockDetector
 import dev.drift.hypixel.SkyBlockLocationDetector
 import net.fabricmc.api.ClientModInitializer
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
+import net.minecraft.resources.Identifier
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 
@@ -52,8 +54,11 @@ class DriftMod : ClientModInitializer {
     }
 
     private fun registerLowballGuestHud() {
-        HudRenderCallback.EVENT.register { graphics, tickCounter ->
-            if (!SkyBlockDetector.shouldRunFeatures()) return@register
+        HudElementRegistry.attachElementBefore(
+                VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath("drift", "lowball_guest_hud"),
+            ) { graphics, tickCounter ->
+            if (!SkyBlockDetector.shouldRunFeatures()) return@attachElementBefore
             val client = Minecraft.getInstance()
             val window = client.window
             LowballGuestHud.render(

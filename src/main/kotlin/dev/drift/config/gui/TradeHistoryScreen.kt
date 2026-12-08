@@ -3,7 +3,7 @@ package dev.drift.config.gui
 import dev.drift.core.ModConstants
 import dev.drift.data.pricing.TradeAutomationDatabase
 import dev.drift.data.pricing.VisitorOfferRow
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import kotlin.math.max
@@ -57,12 +57,12 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
         return true
     }
 
-    override fun renderBackground(context: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         context.fill(0, 0, width, height, DriftTheme.BACKDROP)
     }
 
-    override fun render(context: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-        renderBackground(context, mouseX, mouseY, partialTick)
+    override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        extractBackground(context, mouseX, mouseY, partialTick)
 
         val panelLeft = panelLeft()
         val panelTop = panelTop()
@@ -83,7 +83,7 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
         context.enableScissor(panelLeft + 1, listTop, panelLeft + DriftTheme.PANEL_WIDTH - 1, listBottom)
 
         if (rows.isEmpty()) {
-            context.drawCenteredString(
+            context.centeredText(
                 font,
                 "No offers saved yet",
                 panelLeft + DriftTheme.PANEL_WIDTH / 2,
@@ -103,21 +103,21 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
         }
         context.disableScissor()
 
-        super.render(context, mouseX, mouseY, partialTick)
+        super.extractRenderState(context, mouseX, mouseY, partialTick)
 
         DriftUi.drawFooter(context, font, panelLeft, panelTop, panelH, "Scroll to browse saved offers")
     }
 
-    private fun drawRow(context: GuiGraphics, x: Int, y: Int, width: Int, row: VisitorOfferRow) {
+    private fun drawRow(context: GuiGraphicsExtractor, x: Int, y: Int, width: Int, row: VisitorOfferRow) {
         context.fill(x, y, x + width, y + rowHeight - 4, DriftTheme.INPUT_BG)
         context.fill(x, y, x + width, y + 1, DriftTheme.BORDER)
-        context.drawString(font, row.itemName, x + 8, y + 6, DriftTheme.TEXT)
+        context.text(font, row.itemName, x + 8, y + 6, DriftTheme.TEXT)
         val compLine = formatComps(row)
         if (compLine.isNotBlank()) {
-            context.drawString(font, compLine, x + 8, y + 18, 0xFF93C5FD.toInt())
+            context.text(font, compLine, x + 8, y + 18, 0xFF93C5FD.toInt())
         }
         val attrs = truncate(font, row.attributesSummary, width - 16)
-        context.drawString(font, attrs, x + 8, y + 30, DriftTheme.TEXT_DIM)
+        context.text(font, attrs, x + 8, y + 30, DriftTheme.TEXT_DIM)
     }
 
     private fun formatComps(row: VisitorOfferRow): String = ""
@@ -138,6 +138,6 @@ class TradeHistoryScreen(parent: Screen? = null) : Screen(Component.literal("Vis
     }
 
     override fun onClose() {
-        minecraft?.setScreen(parentScreen)
+        minecraft?.gui?.setScreen(parentScreen)
     }
 }
