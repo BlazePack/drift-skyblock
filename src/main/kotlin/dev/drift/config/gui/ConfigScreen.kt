@@ -2,7 +2,7 @@ package dev.drift.config.gui
 
 import dev.drift.config.ConfigManager
 import dev.drift.core.ModConstants
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.network.chat.Component
 import kotlin.math.max
@@ -26,12 +26,12 @@ class ConfigScreen(parent: Screen? = null) : Screen(Component.literal("${ModCons
         // Barebones: no widgets yet. Controls will be added per section as features ship.
     }
 
-    override fun renderBackground(context: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
+    override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         context.fill(0, 0, width, height, DriftTheme.BACKDROP)
     }
 
-    override fun render(context: GuiGraphics, mouseX: Int, mouseY: Int, partialTick: Float) {
-        renderBackground(context, mouseX, mouseY, partialTick)
+    override fun extractRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
+        extractBackground(context, mouseX, mouseY, partialTick)
 
         val left = panelLeft
         val top = panelTop
@@ -99,7 +99,7 @@ class ConfigScreen(parent: Screen? = null) : Screen(Component.literal("${ModCons
             rightText = DriftSettingsLayout.FOOTER_RIGHT,
         )
 
-        super.render(context, mouseX, mouseY, partialTick)
+        super.extractRenderState(context, mouseX, mouseY, partialTick)
     }
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, scrollX: Double, scrollY: Double): Boolean {
@@ -119,6 +119,6 @@ class ConfigScreen(parent: Screen? = null) : Screen(Component.literal("${ModCons
 
     override fun onClose() {
         ConfigManager.save()
-        minecraft?.setScreen(parentScreen)
+        minecraft?.gui?.setScreen(parentScreen)
     }
 }

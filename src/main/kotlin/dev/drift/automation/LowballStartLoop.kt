@@ -382,7 +382,7 @@ object LowballStartLoop {
     }
 
     private fun screenName(): String =
-        Minecraft.getInstance().screen?.javaClass?.simpleName ?: "null"
+        Minecraft.getInstance().gui.screen()?.javaClass?.simpleName ?: "null"
 
     private fun finish() {
         running = false

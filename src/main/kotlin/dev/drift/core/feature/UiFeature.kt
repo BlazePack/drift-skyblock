@@ -1,6 +1,6 @@
 package dev.drift.core.feature
 
-import net.minecraft.client.gui.GuiGraphics
+import net.minecraft.client.gui.GuiGraphicsExtractor
 
 /**
  * Features that draw on screen (HUD, world overlays, GUIs).
@@ -11,7 +11,7 @@ abstract class UiFeature : ModFeature {
 }
 
 data class HudRenderContext(
-    val graphics: GuiGraphics,
+    val graphics: GuiGraphicsExtractor,
     val tickDelta: Float,
     val screenWidth: Int,
     val screenHeight: Int,

@@ -7,7 +7,9 @@ import dev.drift.core.feature.ModFeature
 import dev.drift.core.feature.UiFeature
 import dev.drift.hypixel.SkyBlockDetector
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
+import net.minecraft.resources.Identifier
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 
@@ -62,8 +64,11 @@ object FeatureRegistry {
     private fun registerGlobalHooks() {
         if (!hudHookRegistered) {
             hudHookRegistered = true
-            HudRenderCallback.EVENT.register { drawContext, tickCounter ->
-                if (!SkyBlockDetector.shouldRunFeatures()) return@register
+            HudElementRegistry.attachElementBefore(
+                VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath("drift", "feature_hud"),
+            ) { drawContext, tickCounter ->
+                if (!SkyBlockDetector.shouldRunFeatures()) return@attachElementBefore
                 val window = Minecraft.getInstance().window
                 val context = dev.drift.core.feature.HudRenderContext(
                     drawContext,

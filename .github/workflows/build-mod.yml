@@ -21,18 +21,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: "25"
           cache: gradle
 
       - name: Grant Gradle execute permission
         run: chmod +x gradlew
 
-      - name: Build (tests + remapped mod JAR)
-        run: ./gradlew build --no-daemon --stacktrace
+      - name: Build (tests + mod JAR)
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Report compile errors as annotation
+        if: failure()
+        run: |
+          errs=$(grep -E '^e: |error:|FAILURE|What went wrong|Could not|> ' build.log | grep -v '^> Task' | head -150 || true)
+          [ -z "$errs" ] && errs=$(tail -60 build.log)
+          msg=$(printf '%s' "$errs" | sed -e 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+          echo "::error title=Build errors::$msg"
 
       - name: Collect remapped mod JAR
         id: jar

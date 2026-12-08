@@ -51,7 +51,7 @@ object TradeSessionFeature {
 
     /** Parse other player from trade GUI title, e.g. "You  and PlayerName". */
     fun tradePartnerName(): String? {
-        val screen = Minecraft.getInstance().screen ?: return null
+        val screen = Minecraft.getInstance().gui.screen() ?: return null
         val title = ItemAnalyzer.stripColor(screen.title.string).trim()
         val andIdx = title.indexOf(" and ", ignoreCase = true)
         if (andIdx < 0) return null
@@ -109,7 +109,7 @@ object TradeSessionFeature {
         }
 
         if (otherMap.isEmpty() && yourMap.isEmpty()) {
-            val screen = Minecraft.getInstance().screen
+            val screen = Minecraft.getInstance().gui.screen()
             debug += "§7Screen: §8${screen?.javaClass?.simpleName ?: "null"}"
             debug += "§7GUI slots: §f${screenSlots.size} §7packet: §f${OtherInventoryData.currentChestSlotItems.size}"
         }
