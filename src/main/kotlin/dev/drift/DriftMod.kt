@@ -8,7 +8,6 @@ import dev.drift.features.trading.TradeOverlayHooks
 import dev.drift.features.trading.TradeSessionFeature
 import dev.drift.command.DriftCommand
 import dev.drift.config.ConfigManager
-import dev.drift.config.gui.DriftSettings
 import dev.drift.config.gui.SettingsScreenOpener
 import dev.drift.core.FeatureRegistry
 import dev.drift.core.ModConstants
@@ -30,8 +29,6 @@ class DriftMod : ClientModInitializer {
         log.info("Loading {} {}", ModConstants.MOD_NAME, ModConstants.VERSION)
 
         ConfigManager.load()
-        runCatching { DriftSettings.setup() }
-            .onFailure { log.error("Settings screen failed to register", it) }
         TradeAutomationDatabase.init()
         TradeSessionFeature.init()
         TradeOverlayHooks.register()

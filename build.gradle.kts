@@ -25,13 +25,6 @@ base {
 
 repositories {
     mavenCentral()
-    // Resourceful Config (settings screen), same library SkyOcean uses for its config UI.
-    maven("https://maven.teamresourceful.com/repository/maven-public/") {
-        content {
-            includeGroupAndSubgroups("com.teamresourceful")
-            includeGroupAndSubgroups("earth.terrarium")
-        }
-    }
     maven {
         name = "covers1624"
         url = uri("https://nexus.covers1624.net/repository/maven-hosted/")
@@ -62,11 +55,6 @@ dependencies {
     implementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
     include(implementation("org.xerial:sqlite-jdbc:3.46.1.3")!!)
-    // Settings GUI: Resourceful Config + its Kotlin DSL, bundled into the Drift JAR.
-    include(implementation("com.teamresourceful.resourcefulconfig:resourcefulconfig-fabric-${property("minecraft_version")}:${property("resourceful_config_version")}")!!)
-    include(implementation("com.teamresourceful.resourcefullib:resourcefullib-fabric-${property("minecraft_version")}:${property("resourceful_lib_version")}")!!)
-    include(implementation("earth.terrarium.olympus:olympus-fabric-${property("minecraft_version")}:${property("olympus_version")}")!!)
-    include(implementation("com.teamresourceful.resourcefulconfigkt:resourcefulconfigkt-26.1-rc-1:${property("resourceful_config_kt_version")}")!!)
     // Microsoft login for ./gradlew runClient (dev only — not bundled in release JAR)
     localRuntime("net.covers1624:DevLogin:0.1.0.5")
 

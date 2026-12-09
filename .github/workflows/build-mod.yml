@@ -49,37 +49,6 @@ jobs:
           done
           echo "total error lines: $(wc -l < errs.txt)"
 
-      - name: TEMP dump Resourceful Config API
-        if: always()
-        run: |
-          set +e
-          J=$(find ~/.gradle/caches -name 'resourcefulconfig-fabric-26.2-*.jar' ! -name '*sources*' | head -1)
-          cd /tmp && rm -rf rc && mkdir rc && cd rc && unzip -q "$J"
-          P=com/teamresourceful/resourcefulconfig
-          {
-            echo "### ScreenBuilder"; javap -p -cp . $P/api/client/ResourcefulConfigScreenBuilder | grep -v lambda
-            echo "### UIConstants"; javap -p -constants -cp . $P/client/UIConstants
-            echo "### UIConstants clinit"; javap -c -p -cp . $P/client/UIConstants | sed -n '/static {}/,$p' | grep -E 'ldc|sipush|bipush|iconst|putstatic|invoke' | sed 's/ *[0-9]*: //' | head -70
-            echo "### header classes"; ls $P/client/components/header/ 2>/dev/null
-            for c in $(ls $P/client/components/header/*.class | sed 's/.class$//' | grep -v '\$'); do echo "### $c"; javap -c -p -cp . $c | grep -E 'ModSprites|UIConstants|info|icon|color|Component|drawString|blitSprite|fill' | grep -E 'invoke|getstatic' | sed 's/.*\/\/ //' | sort -u | head -30; done
-            echo "### CategoryItem"; javap -c -p -cp . $P/client/components/categories/CategoryItem | grep -E 'invoke|getstatic|ldc' | sed 's/.*\/\/ //' | sort -u | head -40
-            echo "### ConfigScreen"; javap -p -cp . $P/client/ConfigScreen | grep -v lambda
-          } > /tmp/dump.txt 2>&1
-          split -C 3800 /tmp/dump.txt /tmp/dchunk_
-          ls /tmp/dchunk_* | wc -l
-          i=0
-          for f in $(ls /tmp/dchunk_* | head -10); do
-            msg=$(sed -e 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
-            echo "::warning title=RCDUMP $(basename $f)::$msg"
-          done
-      - name: TEMP dump part 2
-        if: always()
-        run: |
-          for f in $(ls /tmp/dchunk_* | sed -n '11,20p'); do
-            msg=$(sed -e 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
-            echo "::warning title=RCDUMP $(basename $f)::$msg"
-          done
-
       - name: Collect mod JAR
         id: jar
         run: |
