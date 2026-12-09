@@ -5,6 +5,7 @@ import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import dev.drift.config.ConfigManager
+import dev.drift.config.gui.SettingsScreenOpener
 import dev.drift.automation.LowballAdvertMessages
 import dev.drift.automation.LowballStartLoop
 import dev.drift.core.FeatureRegistry
@@ -43,9 +44,7 @@ object DriftCommand {
                 )
                 .then(
                     ClientCommands.literal("config").executes {
-                        it.source.sendFeedback(
-                            Component.literal("§7Settings UI is not enabled yet."),
-                        )
+                        SettingsScreenOpener.requestOpen()
                         1
                     },
                 )
@@ -207,7 +206,7 @@ object DriftCommand {
         source.sendFeedback(Component.literal("§9Commands:"))
         source.sendFeedback(Component.literal(" §7/drift §8— this help"))
         source.sendFeedback(Component.literal(" §7/drift features §8— list features"))
-        source.sendFeedback(Component.literal(" §7/drift config §8— settings (not available yet)"))
+        source.sendFeedback(Component.literal(" §7/drift config §8— open the settings screen"))
         source.sendFeedback(Component.literal(" §7/drift lowball start §8— hub → path → adverts"))
         source.sendFeedback(Component.literal(" §7/drift lowball stop §8— cancel lowball"))
         source.sendFeedback(Component.literal(" §7/drift lowball msg <text> §8— §f{purse}§7, §f;§7 for multiple"))

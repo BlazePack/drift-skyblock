@@ -36,6 +36,13 @@ object ConfigManager {
     /** Ensures new features/settings exist after mod updates. */
     private fun normalizeConfig() {
         val defaults = ModConfigFile()
+        // Older config files have no budget/ahListing/safety sections; Gson leaves them null.
+        @Suppress("SENSELESS_COMPARISON")
+        if (config.budget == null) config.budget = defaults.budget
+        @Suppress("SENSELESS_COMPARISON")
+        if (config.ahListing == null) config.ahListing = defaults.ahListing
+        @Suppress("SENSELESS_COMPARISON")
+        if (config.safety == null) config.safety = defaults.safety
         for ((id, enabled) in defaults.features) {
             config.features.putIfAbsent(id, enabled)
         }
@@ -154,9 +161,6 @@ object ConfigManager {
         }
         if (island.negotiatorTypingMaxMs !in island.negotiatorTypingMinMs..60_000L) {
             island.negotiatorTypingMaxMs = defaults.negotiatorTypingMaxMs
-        }
-        if (island.isLiveTradeMode()) {
-            island.autoAcceptTrade = true
         }
         val tradeMode = island.tradeMode.trim().uppercase()
         if (tradeMode !in setOf("TEST", "LIVE")) {
