@@ -25,7 +25,7 @@ object SettingsScreenOpener {
             DriftSettings.setup()
             // Show what config.json holds now (chat commands may have changed it since last time).
             SettingsBinding.pullAll()
-            client.setScreen(ResourcefulConfigScreen.getFactory(ModConstants.MOD_ID).apply(null))
+            client.gui.setScreen(ResourcefulConfigScreen.getFactory(ModConstants.MOD_ID).apply(null))
         }.onFailure {
             log.error("Could not open settings screen", it)
             client.player?.displayClientMessage(Component.literal("§cDrift settings screen failed to open: ${it.message}"), false)
