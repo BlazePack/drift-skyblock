@@ -54,17 +54,22 @@ jobs:
         run: |
           set +e
           J=$(find ~/.gradle/caches -name 'resourcefulconfig-fabric-26.2-*.jar' ! -name '*sources*' | head -1)
-          O=$(find ~/.gradle/caches -name 'olympus-fabric-26.2-*.jar' ! -name '*sources*' | head -1)
-          echo "rconfig=$J olympus=$O"
+          cd /tmp && rm -rf rc && mkdir rc && cd rc && unzip -q "$J"
           {
-            echo "### RCONFIG ENTRIES"; unzip -l "$J" | awk '{print $4}' | grep -v '^$' | grep -E 'client|info|assets|theme|Theme|Color|Gradient|Icon|Sprite|lang' | head -400
-            cd /tmp && rm -rf rc && mkdir rc && cd rc && unzip -q "$J"
-            for c in $(find . -name '*.class' | grep -E 'api/types/info/|api/client/|Theme|UIConstants|ModSprites|Sprites|Icons|Gradient' | sed 's#^\./##;s#\.class$##' | head -60); do echo "### $c"; javap -p -cp . "$c" | head -60; done
-            for f in $(find . -name '*.json' -path '*assets*' | head -10); do echo "### $f"; head -c 1500 "$f"; echo; done
+            echo "### ICONS"; find assets -path '*sprites*' -name '*.png' | sed 's#.*/sprites/##' | tr '\n' ' '; echo
+            for f in $(find assets -name '*.mcmeta'); do echo "## $f: $(tr -d ' \n' < $f)"; done
+            P=com/teamresourceful/resourcefulconfig
+            for c in api/client/ResourcefulConfigUI api/client/ResourcefulConfigScreen api/client/ResourcefulConfigScreenBuilder client/UIConstants api/client/ResourcefulConfigElementRenderer; do echo "### $c"; javap -p -cp . "$P/$c" | grep -v '^Compiled' ; done
+            echo "### ModSprites -c"; javap -c -p -cp . $P/client/components/ModSprites | grep -E 'ldc|invokestatic|public static|putstatic' | grep -vE 'putstatic' | head -80
+            echo "### UIConstants -c"; javap -c -p -cp . $P/client/UIConstants | grep -E 'ldc|sipush|bipush|iconst|putstatic' | head -80
+            echo "### CategoryItem"; javap -p -cp . $P/client/components/categories/CategoryItem | head -30
+            javap -c -p -cp . $P/client/components/categories/CategoryItem | grep -E 'invoke|getstatic|ldc' | head -60
+            echo "### ConfigScreen header refs"; javap -c -p -cp . $P/client/ConfigScreen | grep -E 'invoke.*(info|color|icon|links|buttons|Gradient|Header|Sprite)|getstatic.*(ModSprites|UIConstants)' | sort | uniq | head -60
+            echo "### classes mentioning color()"; grep -rl --include=*.class 'ResourcefulConfigColor' . | head -20
           } > /tmp/dump.txt 2>&1
           wc -l /tmp/dump.txt
-          split -l 150 /tmp/dump.txt /tmp/dchunk_
-          for f in $(ls /tmp/dchunk_* | head -40); do
+          split -l 120 /tmp/dump.txt /tmp/dchunk_
+          for f in $(ls /tmp/dchunk_* | head -10); do
             msg=$(sed -e 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
             echo "::warning title=RCDUMP $(basename $f)::$msg"
           done
