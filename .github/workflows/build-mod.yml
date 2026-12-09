@@ -49,6 +49,26 @@ jobs:
           done
           echo "total error lines: $(wc -l < errs.txt)"
 
+      - name: TEMP dump Resourceful Config API
+        if: always()
+        run: |
+          set +e
+          J=$(find ~/.gradle/caches -name 'resourcefulconfig-fabric-26.2-*.jar' ! -name '*sources*' | head -1)
+          O=$(find ~/.gradle/caches -name 'olympus-fabric-26.2-*.jar' ! -name '*sources*' | head -1)
+          echo "rconfig=$J olympus=$O"
+          {
+            echo "### RCONFIG ENTRIES"; unzip -l "$J" | awk '{print $4}' | grep -v '^$' | grep -E 'client|info|assets|theme|Theme|Color|Gradient|Icon|Sprite|lang' | head -400
+            cd /tmp && rm -rf rc && mkdir rc && cd rc && unzip -q "$J"
+            for c in $(find . -name '*.class' | grep -E 'api/types/info/|api/client/|Theme|UIConstants|ModSprites|Sprites|Icons|Gradient' | sed 's#^\./##;s#\.class$##' | head -60); do echo "### $c"; javap -p -cp . "$c" | head -60; done
+            for f in $(find . -name '*.json' -path '*assets*' | head -10); do echo "### $f"; head -c 1500 "$f"; echo; done
+          } > /tmp/dump.txt 2>&1
+          wc -l /tmp/dump.txt
+          split -l 150 /tmp/dump.txt /tmp/dchunk_
+          for f in $(ls /tmp/dchunk_* | head -40); do
+            msg=$(sed -e 's/%/%25/g' "$f" | awk '{printf "%s%%0A", $0}')
+            echo "::warning title=RCDUMP $(basename $f)::$msg"
+          done
+
       - name: Collect mod JAR
         id: jar
         run: |
