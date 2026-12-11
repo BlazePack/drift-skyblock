@@ -34,6 +34,44 @@ data class LowballSettings(
     var excludedItemTerms: MutableList<String> = mutableListOf("minion", "dye"),
     /** Chat line when an excluded item has no price path. */
     var noPriceDeclineLine: String = "nty",
+    // --- Planned (PLAN.md phase 2), stored now, not read by pricing yet ---
+    /** PLANNED: quotes below this confidence (0–1) are declined. */
+    var confidenceThreshold: Double = 0.6,
+    /** PLANNED: minimum profit after AH fees, in percent. */
+    var minProfitPercent: Int = 8,
+    /** PLANNED: target days to sell a bought item on the AH. */
+    var targetSellDays: Int = 2,
+)
+
+/** PLANNED (PLAN.md 1E): spend limits. Stored now, not enforced yet. */
+data class BudgetSettings(
+    /** Max spend per day, as % of purse. */
+    var dailySpendCapPercent: Int = 20,
+    /** Always keep this % of purse unspent. */
+    var purseReservePercent: Int = 10,
+    /** Never pay more than this for one item (coins). */
+    var maxItemPrice: Long = 5_000_000L,
+    /** Stop the loop after this many failed trades in a row. */
+    var maxConsecutiveFailures: Int = 3,
+    /** Only buy items on [allowlist] (first LIVE runs). */
+    var allowlistOnly: Boolean = true,
+    /** Item name substrings allowed when [allowlistOnly] is on. */
+    var allowlist: MutableList<String> = mutableListOf(),
+)
+
+/** PLANNED (PLAN.md phase 3): auction house listing after a buy. Stored now, not used yet. */
+data class AhListingSettings(
+    var listAfterBuy: Boolean = false,
+    /** Relist unsold items after this many days. */
+    var relistAfterDays: Int = 3,
+    /** Lower the price by this % on each relist. */
+    var relistDropPercent: Int = 5,
+)
+
+/** Safety controls. */
+data class SafetySettings(
+    /** PLANNED (PLAN.md 1.18): GLFW key code that stops the loop. Default K. */
+    var killKey: Int = 75,
 )
 
 data class ModConfigFile(
@@ -41,6 +79,9 @@ data class ModConfigFile(
     var lowball: LowballSettings = LowballSettings(),
     var islandLowball: IslandLowballSettings = IslandLowballSettings(),
     var aiPricing: AiPricingSettings = AiPricingSettings(),
+    var budget: BudgetSettings = BudgetSettings(),
+    var ahListing: AhListingSettings = AhListingSettings(),
+    var safety: SafetySettings = SafetySettings(),
     var features: MutableMap<String, Boolean> = mutableMapOf(
         "welcome_message" to true,
     ),

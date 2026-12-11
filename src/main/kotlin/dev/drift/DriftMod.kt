@@ -8,6 +8,7 @@ import dev.drift.features.trading.TradeOverlayHooks
 import dev.drift.features.trading.TradeSessionFeature
 import dev.drift.command.DriftCommand
 import dev.drift.config.ConfigManager
+import dev.drift.config.gui.SettingsScreenOpener
 import dev.drift.core.FeatureRegistry
 import dev.drift.core.ModConstants
 import dev.drift.core.feature.HudRenderContext
@@ -44,6 +45,7 @@ class DriftMod : ClientModInitializer {
             SkyBlockLocationDetector.tick(clientTick)
             LowballStartLoop.tick()
             ClientActions.tick()
+            SettingsScreenOpener.tick(it)
         }
 
         log.info("{} ready ({} features registered)", ModConstants.MOD_NAME, FeatureRegistry.allFeatures().size)
