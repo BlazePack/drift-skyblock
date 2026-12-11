@@ -79,10 +79,12 @@ jobs:
           echo "Packaged: $(basename "$jar")"
 
       - name: Upload Drift mod JAR
-        uses: actions/upload-artifact@v4
+        id: upload
+        uses: actions/upload-artifact@v7
         with:
-          name: drift-mod-jar
-          path: artifact/*.jar
+          # archive: false = the download is the .jar itself, not a zip.
+          path: ${{ steps.jar.outputs.jar }}
+          archive: false
           if-no-files-found: error
           retention-days: 30
 
@@ -91,13 +93,13 @@ jobs:
           {
             echo "## Drift mod JAR"
             echo ""
-            echo "Artifact name: \`drift-mod-jar\`"
+            echo "**Direct .jar download:** ${{ steps.upload.outputs.artifact-url }}"
             echo "File: \`${{ steps.jar.outputs.jar_name }}\`"
             echo ""
             echo "### How to download"
             echo "1. Open this workflow run (Actions → this job)."
             echo "2. Scroll to **Artifacts** at the bottom of the run summary."
-            echo "3. Click **drift-mod-jar** to download the zip, then unpack the \`.jar\`."
+            echo "3. Click the **drift-*.jar** artifact: it downloads the .jar directly."
             echo "4. Drop the JAR into your Minecraft \`mods\` folder (remove older \`drift-*.jar\` first)."
             echo ""
             echo "From a PR: **Checks** → **Build mod JAR** → open the run → Artifacts → **drift-mod-jar**."
