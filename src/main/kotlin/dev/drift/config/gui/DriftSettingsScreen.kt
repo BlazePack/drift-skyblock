@@ -1,5 +1,6 @@
 package dev.drift.config.gui
 
+import com.mojang.blaze3d.platform.InputConstants
 import dev.drift.config.ConfigManager
 import dev.drift.core.ModConstants
 import dev.drift.util.CoinFormat
@@ -9,7 +10,6 @@ import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.input.KeyEvent
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
-import org.lwjgl.glfw.GLFW
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -212,28 +212,27 @@ class DriftSettingsScreen(private val parent: Screen?) : Screen(Component.litera
 
     private fun keyName(code: Int): String = when {
         code <= 0 -> "None"
-        code == GLFW.GLFW_KEY_SPACE -> "Space"
-        code in GLFW.GLFW_KEY_F1..GLFW.GLFW_KEY_F25 -> "F${code - GLFW.GLFW_KEY_F1 + 1}"
-        code == GLFW.GLFW_KEY_LEFT_SHIFT -> "L-Shift"
-        code == GLFW.GLFW_KEY_RIGHT_SHIFT -> "R-Shift"
-        code == GLFW.GLFW_KEY_LEFT_CONTROL -> "L-Ctrl"
-        code == GLFW.GLFW_KEY_RIGHT_CONTROL -> "R-Ctrl"
-        code == GLFW.GLFW_KEY_LEFT_ALT -> "L-Alt"
-        code == GLFW.GLFW_KEY_RIGHT_ALT -> "R-Alt"
-        code == GLFW.GLFW_KEY_TAB -> "Tab"
-        code == GLFW.GLFW_KEY_ENTER -> "Enter"
-        code == GLFW.GLFW_KEY_BACKSPACE -> "Backspace"
-        code == GLFW.GLFW_KEY_DELETE -> "Delete"
-        code == GLFW.GLFW_KEY_HOME -> "Home"
-        code == GLFW.GLFW_KEY_END -> "End"
-        code == GLFW.GLFW_KEY_INSERT -> "Insert"
-        code == GLFW.GLFW_KEY_PAGE_UP -> "Page Up"
-        code == GLFW.GLFW_KEY_PAGE_DOWN -> "Page Down"
-        code == GLFW.GLFW_KEY_UP -> "Up"
-        code == GLFW.GLFW_KEY_DOWN -> "Down"
-        code == GLFW.GLFW_KEY_LEFT -> "Left"
-        code == GLFW.GLFW_KEY_RIGHT -> "Right"
-        else -> runCatching { GLFW.glfwGetKeyName(code, 0) }.getOrNull()?.uppercase() ?: "Key $code"
+        code == InputConstants.KEY_SPACE -> "Space"
+        code == InputConstants.KEY_LSHIFT -> "L-Shift"
+        code == InputConstants.KEY_RSHIFT -> "R-Shift"
+        code == InputConstants.KEY_LCONTROL -> "L-Ctrl"
+        code == InputConstants.KEY_RCONTROL -> "R-Ctrl"
+        code == InputConstants.KEY_LALT -> "L-Alt"
+        code == InputConstants.KEY_RALT -> "R-Alt"
+        code == InputConstants.KEY_TAB -> "Tab"
+        code == InputConstants.KEY_RETURN -> "Enter"
+        code == InputConstants.KEY_BACKSPACE -> "Backspace"
+        code == InputConstants.KEY_DELETE -> "Delete"
+        code == InputConstants.KEY_HOME -> "Home"
+        code == InputConstants.KEY_END -> "End"
+        code == InputConstants.KEY_INSERT -> "Insert"
+        code == InputConstants.KEY_PAGEUP -> "Page Up"
+        code == InputConstants.KEY_PAGEDOWN -> "Page Down"
+        code == InputConstants.KEY_UP -> "Up"
+        code == InputConstants.KEY_DOWN -> "Down"
+        code == InputConstants.KEY_LEFT -> "Left"
+        code == InputConstants.KEY_RIGHT -> "Right"
+        else -> InputConstants.Type.KEYBOARD.getOrCreate(code).displayName.string
     }
 
     // ---------------------------------------------------------------- drawing helpers
@@ -656,7 +655,7 @@ class DriftSettingsScreen(private val parent: Screen?) : Screen(Component.litera
         }
         if (super.mouseClicked(event, doubleClick)) return true
         focused = null
-        if (event.button() != 0) return false
+        if (event.button() != InputConstants.MOUSE_BUTTON_LEFT) return false
 
         // Sidebar tabs
         if (mx >= px && mx < px + SIDE_W) {
@@ -763,11 +762,11 @@ class DriftSettingsScreen(private val parent: Screen?) : Screen(Component.litera
     override fun keyPressed(event: KeyEvent): Boolean {
         val key = event.key()
         capturing?.let { s ->
-            if (key != GLFW.GLFW_KEY_ESCAPE) s.set(key)
+            if (key != InputConstants.KEY_ESCAPE) s.set(key)
             capturing = null
             return true
         }
-        if (key == GLFW.GLFW_KEY_ESCAPE && searchBox?.isFocused == true && query.isNotEmpty()) {
+        if (key == InputConstants.KEY_ESCAPE && searchBox?.isFocused == true && query.isNotEmpty()) {
             searchBox?.value = ""
             return true
         }

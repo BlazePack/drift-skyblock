@@ -1,5 +1,7 @@
 package dev.drift.config
 
+import com.mojang.blaze3d.platform.InputConstants
+
 data class LowballSettings(
     var lowballPercent: Int = 75,
     var maxNegotiatePercent: Int = 85,
@@ -70,8 +72,11 @@ data class AhListingSettings(
 
 /** Safety controls. */
 data class SafetySettings(
-    /** PLANNED (PLAN.md 1.18): GLFW key code that stops the loop. Default K. */
-    var killKey: Int = 75,
+    /**
+     * PLANNED (PLAN.md 1.18): key that stops the loop, as an [InputConstants] `KEY_*` code. Default K.
+     * Replaces `killKey`, which held GLFW codes; Minecraft 26.3 numbers keys differently.
+     */
+    var killKeyCode: Int = InputConstants.KEY_K,
 )
 
 data class ModConfigFile(
