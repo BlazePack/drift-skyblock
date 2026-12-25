@@ -1,0 +1,359 @@
+{
+  "id": "2026-12-24-final-destination-set",
+  "date": "2026-12-24",
+  "source": "Real Hypixel chat, supplied by Roi, who was the seller",
+  "outcome": "bought",
+  "finalPriceCoins": 24000000,
+  "items": [
+    "Ancient Final Destination Helmet",
+    "Ancient Final Destination Chestplate",
+    "Ancient Final Destination Leggings",
+    "Ancient Final Destination Boots"
+  ],
+  "sellerClaimedLowestBinCoins": 52000000,
+  "buyerClaim": "under 10m per piece",
+  "turns": [
+    {
+      "time": "16:03:59",
+      "from": "buyer",
+      "text": "Lowballing 100m visit"
+    },
+    {
+      "time": "16:04:18",
+      "from": "event",
+      "text": "buyer sent trade request"
+    },
+    {
+      "time": "16:04:33",
+      "from": "event",
+      "text": "buyer cancelled the trade"
+    },
+    {
+      "time": "16:04:35",
+      "from": "buyer",
+      "text": "lf"
+    },
+    {
+      "time": "16:04:41",
+      "from": "seller",
+      "text": "lbin is 52 for all 4"
+    },
+    {
+      "time": "16:04:46",
+      "from": "buyer",
+      "text": "huh"
+    },
+    {
+      "time": "16:04:47",
+      "from": "seller",
+      "text": "./ah [player]"
+    },
+    {
+      "time": "16:04:59",
+      "from": "seller",
+      "text": "how much can u do for"
+    },
+    {
+      "time": "16:05:03",
+      "from": "buyer",
+      "text": "those are overpriced af"
+    },
+    {
+      "time": "16:05:09",
+      "from": "seller",
+      "text": "check cofl"
+    },
+    {
+      "time": "16:05:11",
+      "from": "seller",
+      "text": "its not"
+    },
+    {
+      "time": "16:05:14",
+      "from": "seller",
+      "text": "for 10k kills"
+    },
+    {
+      "time": "16:05:34",
+      "from": "buyer",
+      "text": "1s"
+    },
+    {
+      "time": "16:05:36",
+      "from": "seller",
+      "text": "k"
+    },
+    {
+      "time": "16:06:00",
+      "from": "buyer",
+      "text": "its under 10m per piece"
+    },
+    {
+      "time": "16:06:04",
+      "from": "buyer",
+      "text": "lol"
+    },
+    {
+      "time": "16:06:07",
+      "from": "seller",
+      "text": "dam rly"
+    },
+    {
+      "time": "16:06:09",
+      "from": "buyer",
+      "text": "yh"
+    },
+    {
+      "time": "16:06:10",
+      "from": "seller",
+      "text": "what offer then"
+    },
+    {
+      "time": "16:06:16",
+      "from": "buyer",
+      "text": "lemme check lbin rn"
+    },
+    {
+      "time": "16:06:20",
+      "from": "seller",
+      "text": "ok"
+    },
+    {
+      "time": "16:07:18",
+      "from": "buyer",
+      "text": "you do a lot of eman slayer flips ic"
+    },
+    {
+      "time": "16:07:51",
+      "from": "buyer",
+      "text": "can you wear armor rq?"
+    },
+    {
+      "time": "16:08:24",
+      "from": "buyer",
+      "text": "whats your lowest"
+    },
+    {
+      "time": "16:08:30",
+      "from": "buyer",
+      "text": "fr im not taking overpriced lbin"
+    },
+    {
+      "time": "16:08:44",
+      "from": "seller",
+      "text": "ik"
+    },
+    {
+      "time": "16:08:47",
+      "from": "seller",
+      "text": "js gimme an offer"
+    },
+    {
+      "time": "16:09:18",
+      "from": "buyer",
+      "text": "not even recombed?"
+    },
+    {
+      "time": "16:09:34",
+      "from": "buyer",
+      "text": "nah we not even close to 50m sorry"
+    },
+    {
+      "time": "16:09:38",
+      "from": "buyer",
+      "text": "gl tho"
+    },
+    {
+      "time": "16:09:39",
+      "from": "seller",
+      "text": "alr"
+    },
+    {
+      "time": "16:09:41",
+      "from": "seller",
+      "text": "js gimme offer"
+    },
+    {
+      "time": "16:09:43",
+      "from": "seller",
+      "text": "ik not 50"
+    },
+    {
+      "time": "16:09:43",
+      "from": "buyer",
+      "text": "20m",
+      "offerCoins": 20000000
+    },
+    {
+      "time": "16:09:47",
+      "from": "seller",
+      "text": "35",
+      "offerCoins": 35000000
+    },
+    {
+      "time": "16:09:50",
+      "from": "buyer",
+      "text": "no"
+    },
+    {
+      "time": "16:09:52",
+      "from": "seller",
+      "text": "coutner"
+    },
+    {
+      "time": "16:09:54",
+      "from": "seller",
+      "text": "counter"
+    },
+    {
+      "time": "16:09:56",
+      "from": "buyer",
+      "text": "20.5",
+      "offerCoins": 20500000
+    },
+    {
+      "time": "16:10:02",
+      "from": "seller",
+      "text": "34.",
+      "offerCoins": 34000000
+    },
+    {
+      "time": "16:10:19",
+      "from": "buyer",
+      "text": "uhh"
+    },
+    {
+      "time": "16:10:42",
+      "from": "buyer",
+      "text": "21.5______",
+      "offerCoins": 21500000
+    },
+    {
+      "time": "16:10:46",
+      "from": "seller",
+      "text": "33.......",
+      "offerCoins": 33000000
+    },
+    {
+      "time": "16:10:58",
+      "from": "buyer",
+      "text": "21,5 is a fair price ngl",
+      "offerCoins": 21500000
+    },
+    {
+      "time": "16:11:02",
+      "from": "seller",
+      "text": "30",
+      "offerCoins": 30000000
+    },
+    {
+      "time": "16:11:19",
+      "from": "buyer",
+      "text": "you just flipping those and getting 21m profit thats ok"
+    },
+    {
+      "time": "16:11:33",
+      "from": "seller",
+      "text": "gimme 30",
+      "offerCoins": 30000000
+    },
+    {
+      "time": "16:11:42",
+      "from": "buyer",
+      "text": "ill do 22.5",
+      "offerCoins": 22500000
+    },
+    {
+      "time": "16:11:49",
+      "from": "event",
+      "text": "buyer sent trade request"
+    },
+    {
+      "time": "16:11:53",
+      "from": "seller",
+      "text": "29_+_+_+",
+      "offerCoins": 29000000
+    },
+    {
+      "time": "16:11:59",
+      "from": "event",
+      "text": "trade request from buyer expired"
+    },
+    {
+      "time": "16:12:02",
+      "from": "buyer",
+      "text": "im not going close to 29 dam"
+    },
+    {
+      "time": "16:12:05",
+      "from": "buyer",
+      "text": "thats too much"
+    },
+    {
+      "time": "16:12:12",
+      "from": "seller",
+      "text": "do 28",
+      "offerCoins": 28000000
+    },
+    {
+      "time": "16:12:25",
+      "from": "buyer",
+      "text": "24 last offer not going higher",
+      "offerCoins": 24000000
+    },
+    {
+      "time": "16:12:30",
+      "from": "seller",
+      "text": "25 and done deal",
+      "offerCoins": 25000000
+    },
+    {
+      "time": "16:12:32",
+      "from": "event",
+      "text": "seller sent trade request"
+    },
+    {
+      "time": "16:12:34",
+      "from": "buyer",
+      "text": "24 //////",
+      "offerCoins": 24000000
+    },
+    {
+      "time": "16:12:39",
+      "from": "event",
+      "text": "seller cancelled the trade"
+    },
+    {
+      "time": "16:12:42",
+      "from": "seller",
+      "text": "needs tocelan 25",
+      "offerCoins": 25000000
+    },
+    {
+      "time": "16:12:45",
+      "from": "seller",
+      "text": "clean 25",
+      "offerCoins": 25000000
+    },
+    {
+      "time": "16:12:46",
+      "from": "event",
+      "text": "seller sent trade request"
+    },
+    {
+      "time": "16:12:51",
+      "from": "buyer",
+      "text": "lms again rq"
+    },
+    {
+      "time": "16:13:10",
+      "from": "event",
+      "text": "trade completed, 24M coins"
+    },
+    {
+      "time": "16:13:11",
+      "from": "buyer",
+      "text": "thank you"
+    }
+  ]
+}
