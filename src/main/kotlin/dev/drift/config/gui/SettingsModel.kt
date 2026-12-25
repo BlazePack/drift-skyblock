@@ -71,7 +71,7 @@ class ChoiceSetting(
     val options: List<String>,
 ) : Setting<String>(title, desc, status, default, get, set)
 
-/** GLFW key code. */
+/** Minecraft `InputConstants.KEY_*` code. */
 class KeySetting(title: String, desc: String, status: SettingStatus, default: Int, get: () -> Int, set: (Int) -> Unit) :
     Setting<Int>(title, desc, status, default, get, set)
 

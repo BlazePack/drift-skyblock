@@ -177,7 +177,7 @@ object DriftSettings {
         },
 
         SettingsTab("Safety", "⚠", 0xFFF87171.toInt(), "Emergency controls.").apply {
-            key(SAFETY, SafetySettings::killKey, "Kill key", "Stops the loop and closes any trade or menu.", PLANNED)
+            key(SAFETY, SafetySettings::killKeyCode, "Kill key", "Stops the loop and closes any trade or menu.", PLANNED)
         },
     )
 }
