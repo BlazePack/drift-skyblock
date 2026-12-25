@@ -10,10 +10,10 @@ import dev.drift.data.pricing.LowballOffer
 import dev.drift.data.pricing.MarketEvidence
 import dev.drift.data.pricing.PriceEstimate
 import dev.drift.hypixel.SkyBlockLocationDetector
+import dev.drift.util.backgroundWorker
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 import java.util.concurrent.ConcurrentLinkedQueue
-import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -22,9 +22,7 @@ import java.util.concurrent.atomic.AtomicInteger
  */
 object IslandNegotiationChat {
     private val log = LoggerFactory.getLogger("drift-negotiation")
-    private val executor = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "drift-negotiator").apply { isDaemon = true }
-    }
+    private val executor = backgroundWorker("drift-negotiator")
     private val llmBusy = AtomicBoolean(false)
 
     @Volatile
@@ -53,6 +51,12 @@ object IslandNegotiationChat {
 
     private val inboundBeforeOpening = ConcurrentLinkedQueue<String>()
     private val llmBacklog = ConcurrentLinkedQueue<String>()
+
+    /** For a live update: drop everything queued for this session. */
+    fun shutDown() {
+        sessionEpoch.incrementAndGet()
+        executor.shutdownNow()
+    }
 
     fun isActiveFor(playerName: String): Boolean =
         tradeSessionId != null && visitorName.equals(playerName, ignoreCase = true)

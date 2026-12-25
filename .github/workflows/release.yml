@@ -1,0 +1,85 @@
+name: Release
+# Publishes the mod jar as a GitHub release; /drift update in game downloads the newest one.
+#
+# The usual way: raise `version` in mod.properties and push. If that version has no release yet, this
+# builds it and publishes it as vX.Y.Z. That works from main and from Claude's claude/* branches, so a
+# change can be tested in game before it is merged.
+#
+# By hand: push a tag like v0.5.1, or publish a release on GitHub's Releases page (the version comes
+# from the tag).
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: [mod.properties]
+    tags: ['v*']
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+# One at a time, so two branches can't publish the same version at once.
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: Build & publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Work out the version
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          tag="$TAG"
+          if [ -z "$tag" ]; then
+            tag="v$(sed -n 's/^version=//p' mod.properties | tr -d '[:space:]')"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "::warning::$tag is already released. Raise version in mod.properties to publish this branch."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+          if ! [[ "$tag" =~ ^v[0-9]+(\.[0-9]+)*([-+][0-9A-Za-z.+-]+)?$ ]]; then
+            echo "Tag $tag must look like v0.5.1" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 25
+        if: steps.v.outputs.skip != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Build and test
+        if: steps.v.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon -Pmod_version="$VERSION"
+
+      - name: Check the jar can update itself
+        if: steps.v.outputs.skip != 'true'
+        run: ./scripts/check-jar.sh
+
+      - name: Publish the jar
+        if: steps.v.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          jar="build/libs/drift-$VERSION.jar"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$jar" --clobber
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "Drift $VERSION" --generate-notes "$jar"
+          fi

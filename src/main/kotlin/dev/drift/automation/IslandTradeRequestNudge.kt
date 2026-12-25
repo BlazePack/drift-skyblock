@@ -2,18 +2,16 @@ package dev.drift.automation
 
 import dev.drift.config.ConfigManager
 import dev.drift.core.ModConstants
+import dev.drift.util.backgroundWorker
 import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
-import java.util.concurrent.Executors
 
 /**
  * After warping to the island because a guest arrived, nudge visitors who have not sent a trade request.
  */
 object IslandTradeRequestNudge {
     private val log = LoggerFactory.getLogger("${ModConstants.MOD_ID}-trade-nudge")
-    private val executor = Executors.newSingleThreadExecutor { r ->
-        Thread(r, "drift-trade-nudge").apply { isDaemon = true }
-    }
+    private val executor = backgroundWorker("drift-trade-nudge")
 
     private var armed = false
     private var armedAtMs = 0L
@@ -21,6 +19,11 @@ object IslandTradeRequestNudge {
     private val tradeRequested = mutableSetOf<String>()
     private val nudged = mutableSetOf<String>()
     private val nudgeInFlight = mutableSetOf<String>()
+
+    fun shutDown() {
+        reset()
+        executor.shutdownNow()
+    }
 
     fun reset() {
         armed = false

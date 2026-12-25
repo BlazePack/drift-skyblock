@@ -1,6 +1,6 @@
 package dev.drift.mixin;
 
-import dev.drift.inventory.OtherInventoryData;
+import dev.drift.boot.Boot;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
@@ -15,16 +15,16 @@ public class ClientPacketListenerMixin {
 
     @Inject(method = "handleOpenScreen", at = @At("RETURN"))
     private void drift$afterOpenScreen(ClientboundOpenScreenPacket packet, CallbackInfo ci) {
-        OtherInventoryData.onOpenScreen(packet);
+        Boot.onOpenScreen(packet);
     }
 
     @Inject(method = "handleContainerSetSlot", at = @At("RETURN"))
     private void drift$afterContainerSetSlot(ClientboundContainerSetSlotPacket packet, CallbackInfo ci) {
-        OtherInventoryData.onContainerSetSlot(packet);
+        Boot.onContainerSetSlot(packet);
     }
 
     @Inject(method = "handleContainerClose", at = @At("RETURN"))
     private void drift$afterContainerClose(ClientboundContainerClosePacket packet, CallbackInfo ci) {
-        OtherInventoryData.onContainerClose(packet);
+        Boot.onContainerClose(packet);
     }
 }

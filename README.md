@@ -20,7 +20,7 @@ For the engineering roadmap, see **[PLAN.md](PLAN.md)**.
 | **Fabric Loader** 0.19.0+ | Java 25 |
 | **Fabric API** + **Fabric Language Kotlin** | Builds for 26.3 (e.g. Fabric API `0.170.0+26.3`) |
 | **Fabric Language Kotlin** | Required because Drift is written in Kotlin |
-| **Drift JAR** | `drift-0.1.4.jar` from `build/libs/` after building |
+| **Drift JAR** | The newest `drift-X.Y.Z.jar` from this repo's [Releases](../../releases) |
 
 ### Steps
 
@@ -29,14 +29,14 @@ For the engineering roadmap, see **[PLAN.md](PLAN.md)**.
    - **Modrinth App:** instance → right-click → *Open folder* → `mods`
    - **macOS (default):** `~/Library/Application Support/minecraft/mods`
 3. Put these files in `mods`:
-   - `drift-0.1.4.jar`
+   - `drift-X.Y.Z.jar`
    - Fabric API
    - Fabric Language Kotlin
 4. Launch the game. If Drift loaded correctly, you will see a small **Drift** label in the top-left corner (HUD Overlay feature).
 
 ### If the game says “Incompatible mods”
 
-Your Drift JAR must match your Minecraft and Loader versions. Drift **0.4.0** targets **26.3** and **Loader 0.19.0+**. Remove any older Drift JARs from your mods folder.
+Your Drift JAR must match your Minecraft and Loader versions. Drift **0.5.0** targets **26.3** and **Loader 0.19.0+**. Remove any older Drift JARs from your mods folder.
 
 ---
 
@@ -70,6 +70,8 @@ All commands are client-side (they work in singleplayer and on servers).
 | Command | Description |
 |---------|-------------|
 | `/drift` | Shows mod version and whether you are on Hypixel / SkyBlock |
+| `/drift update` | Downloads the newest release and switches to it in game, no restart (see below) |
+| `/drift update check` | Only says whether a newer version is out |
 | `/drift config` | Opens the settings screen |
 | `/drift features` | Lists every feature and whether it is on or off |
 | `/drift toggle <feature_id>` | Toggles a feature (e.g. `/drift toggle hud_overlay`) |
@@ -84,6 +86,31 @@ All commands are client-side (they work in singleplayer and on servers).
 /drift path demo
 /drift path clear
 ```
+
+---
+
+## Updating in game
+
+`/drift update` downloads the newest jar from this repo's [Releases](../../releases), checks its size and SHA-256, and switches the running mod over to it. When you close the game, a small helper swaps the jar in your `mods` folder, so the next launch starts on the new version too. Nothing to delete or copy by hand. Drift also says in chat, once per launch, when a newer version is out.
+
+- Lowballing stops for the update; run `/drift lowball start` to continue. While a trade or negotiation is open, Drift won't switch: finish it and run `/drift update` again.
+- Most updates apply live. An update that changes the loader (`boot/`, the mixins, `fabric.mod.json`, the bundled SQLite library) is installed when you close the game and needs a restart; the command tells you. New textures and lang files also show up after a restart.
+
+Settings are in `config/drift/update.json`, read again on every command:
+
+| Key | Default | What it does |
+|-----|---------|--------------|
+| `repo` | `BlazePack/drift-skyblock` | Where releases come from |
+| `githubToken` | empty | Needed only while the repo is private: a [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to this repo with read-only **Contents** access |
+| `checkOnJoin` | `true` | Say in chat once per launch when a newer version is out |
+
+The install log is `drift/updates/install.log` in the game folder.
+
+### Publishing a release
+
+Raise `version` in `mod.properties` and push to `main` or a `claude/*` branch. The **Release** workflow tests it, builds the jar and publishes it as `vX.Y.Z` a few minutes later. Publishing a release by hand on GitHub works too: use a new tag such as `v0.5.1` and pick the branch with the code as the target.
+
+`/drift update` always takes GitHub's latest release, so start new work from the branch that made the last one, or its changes go missing from the next.
 
 ---
 
@@ -146,7 +173,7 @@ Run **`/drift`** to see both values. If SkyBlock shows `false` on SkyBlock, dete
 
 | Problem | What to try |
 |---------|-------------|
-| Game crashes on launch with “Incompatible mods” | Use Minecraft **26.3**, Loader **0.19.0+**, and **Drift 0.4.0** with Fabric API and Fabric Language Kotlin builds for 26.3. Delete older Drift JARs. |
+| Game crashes on launch with “Incompatible mods” | Use Minecraft **26.3**, Loader **0.19.0+**, and **Drift 0.5.0** or newer with Fabric API and Fabric Language Kotlin builds for 26.3. Delete older Drift JARs. |
 | Drift does not appear in mod list | Confirm the JAR is in `mods/` and Fabric Loader is installed. |
 | No HUD label | Enable **HUD Overlay** in `/drift config` or run `/drift toggle hud_overlay`. |
 | Commands do nothing | Client commands need a world loaded; open a singleplayer world or join a server first. |
@@ -198,7 +225,9 @@ Edit **`mod.properties`** only (`id`, `name`, `description`, `version`). If you 
 
 1. Create a class in `src/main/kotlin/dev/drift/features/` extending **`UiFeature`** (draws on screen) or **`GameplayFeature`** (logic/ticks).
 2. Add a default toggle in **`ModConfig.kt`**.
-3. Register it in **`DriftMod.registerFeatures()`**.
+3. Register it in **`DriftModuleImpl.start()`**.
+
+Never register Fabric events from a feature: `/drift update` could not remove them. If you need a new event, add it to `boot/DriftModule.kt` and forward it from `boot/Boot.kt` (that one release then needs a restart).
 
 Core systems (`FeatureRegistry`, config, commands) stay unchanged.
 
@@ -206,6 +235,7 @@ Core systems (`FeatureRegistry`, config, commands) stay unchanged.
 
 ```text
 src/main/kotlin/dev/drift/
+  boot/            Loader: Fabric entry point, event forwarding, /drift update. Not swappable live; keep it small
   config/          JSON config + settings GUI
   core/            FeatureRegistry, mod identity
   features/        Individual features
@@ -221,4 +251,4 @@ SkyHanni is included only as a **reference** for ideas and patterns — it is ne
 
 ## Version
 
-Current version: **0.4.0** — Minecraft **26.3**, Fabric Loader **0.19.0+**
+Current version: **0.5.0** — Minecraft **26.3**, Fabric Loader **0.19.0+**

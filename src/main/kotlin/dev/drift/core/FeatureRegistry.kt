@@ -3,25 +3,19 @@ package dev.drift.core
 import dev.drift.config.ModConfigFile
 import dev.drift.config.ConfigManager
 import dev.drift.core.feature.GameplayFeature
+import dev.drift.core.feature.HudRenderContext
 import dev.drift.core.feature.ModFeature
 import dev.drift.core.feature.UiFeature
 import dev.drift.hypixel.SkyBlockDetector
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry
-import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
-import net.minecraft.resources.Identifier
-import net.minecraft.client.Minecraft
 import org.slf4j.LoggerFactory
 
 /**
- * Central registry for all features. Add or remove features in [DriftMod.registerFeatures] only.
+ * Central registry for all features. Add or remove features in [dev.drift.DriftModuleImpl.start] only.
  */
 object FeatureRegistry {
     private val log = LoggerFactory.getLogger("${ModConstants.MOD_ID}-features")
     private val features = linkedMapOf<String, ModFeature>()
     private val enabled = linkedSetOf<String>()
-    private var hudHookRegistered = false
-    private var tickHookRegistered = false
 
     fun register(vararg featureList: ModFeature) {
         for (feature in featureList) {
@@ -33,7 +27,6 @@ object FeatureRegistry {
     }
 
     fun initEnabledFeatures() {
-        registerGlobalHooks()
         for (feature in features.values) {
             refreshFeature(feature)
         }
@@ -61,40 +54,17 @@ object FeatureRegistry {
         }
     }
 
-    private fun registerGlobalHooks() {
-        if (!hudHookRegistered) {
-            hudHookRegistered = true
-            HudElementRegistry.attachElementBefore(
-                VanillaHudElements.CHAT,
-                Identifier.fromNamespaceAndPath("drift", "feature_hud"),
-            ) { drawContext, tickCounter ->
-                if (!SkyBlockDetector.shouldRunFeatures()) return@attachElementBefore
-                val window = Minecraft.getInstance().window
-                val context = dev.drift.core.feature.HudRenderContext(
-                    drawContext,
-                    tickCounter.getGameTimeDeltaPartialTick(false),
-                    window.guiScaledWidth,
-                    window.guiScaledHeight,
-                )
-                for (feature in features.values) {
-                    if (feature is UiFeature && feature.id in enabled) {
-                        feature.onHudRender(context)
-                    }
-                }
-            }
+    fun renderHud(context: HudRenderContext) {
+        for (feature in features.values) {
+            if (feature is UiFeature && feature.id in enabled) feature.onHudRender(context)
         }
+    }
 
-        if (!tickHookRegistered) {
-            tickHookRegistered = true
-            ClientTickEvents.END_CLIENT_TICK.register {
-                SkyBlockDetector.update()
-                if (!SkyBlockDetector.shouldRunFeatures()) return@register
-                for (feature in features.values) {
-                    if (feature is GameplayFeature && feature.id in enabled) {
-                        feature.onClientTick()
-                    }
-                }
-            }
+    fun tick() {
+        SkyBlockDetector.update()
+        if (!SkyBlockDetector.shouldRunFeatures()) return
+        for (feature in features.values) {
+            if (feature is GameplayFeature && feature.id in enabled) feature.onClientTick()
         }
     }
 }

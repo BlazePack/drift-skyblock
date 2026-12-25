@@ -5,7 +5,6 @@ import dev.drift.data.pricing.ItemAnalyzer
 import dev.drift.inventory.InventoryDetector
 import dev.drift.inventory.InventoryUtils
 import dev.drift.inventory.OtherInventoryData
-import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.minecraft.client.Minecraft
 import net.minecraft.world.item.ItemStack
 
@@ -40,11 +39,9 @@ object TradeSessionFeature {
 
     private var clientTick = 0
 
-    fun init() {
-        ClientTickEvents.END_CLIENT_TICK.register {
-            clientTick++
-            onTick(clientTick)
-        }
+    fun tick() {
+        clientTick++
+        onTick(clientTick)
     }
 
     fun isInTrade(): Boolean = inventory.isInside()
