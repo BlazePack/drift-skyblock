@@ -12,18 +12,12 @@ import dev.drift.core.FeatureRegistry
 import dev.drift.core.ModConstants
 import dev.drift.hypixel.SkyBlockDetector
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.Component
 
 object DriftCommand {
-    fun register() {
-        ClientCommandRegistrationCallback.EVENT.register { dispatcher, _ ->
-            registerCommands(dispatcher)
-        }
-    }
-
-    private fun registerCommands(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
+    /** [dispatcher] is Drift's own tree; the loader passes `/drift ...` on to it. */
+    fun register(dispatcher: CommandDispatcher<FabricClientCommandSource>) {
         dispatcher.register(
             ClientCommands.literal(ModConstants.MOD_ID)
                 .executes {
@@ -207,6 +201,7 @@ object DriftCommand {
         source.sendFeedback(Component.literal(" §7/drift §8— this help"))
         source.sendFeedback(Component.literal(" §7/drift features §8— list features"))
         source.sendFeedback(Component.literal(" §7/drift config §8— open the settings screen"))
+        source.sendFeedback(Component.literal(" §7/drift update §8— switch to the newest version, no restart"))
         source.sendFeedback(Component.literal(" §7/drift lowball start §8— hub → path → adverts"))
         source.sendFeedback(Component.literal(" §7/drift lowball stop §8— cancel lowball"))
         source.sendFeedback(Component.literal(" §7/drift lowball msg <text> §8— §f{purse}§7, §f;§7 for multiple"))

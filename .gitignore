@@ -25,6 +25,7 @@ remappedSrc/
 # --- Secrets & local runtime (never commit) ---
 # Game config with API keys lives under run/ or ~/.minecraft/config/drift/
 **/config/drift/config.json
+**/config/drift/update.json
 
 # Website (monorepo; nested .gitignore also applies)
 website/node_modules/

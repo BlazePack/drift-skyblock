@@ -13,7 +13,8 @@ val modProps = Properties().apply {
 val modId: String = modProps.getProperty("id")
 val modName: String = modProps.getProperty("name")
 val modDescription: String = modProps.getProperty("description")
-val modVersion: String = modProps.getProperty("version")
+// -Pmod_version=... wins (the release workflow builds with the version from the tag).
+val modVersion: String = (findProperty("mod_version") as String?) ?: modProps.getProperty("version")
 val modGroup: String = modProps.getProperty("group")
 
 version = modVersion
@@ -98,6 +99,7 @@ tasks.processResources {
 
     from("mod.properties") {
         into(".")
+        filter { line -> if (line.startsWith("version=")) "version=$modVersion" else line }
     }
 }
 

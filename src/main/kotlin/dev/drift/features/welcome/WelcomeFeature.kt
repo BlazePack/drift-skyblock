@@ -13,7 +13,8 @@ object WelcomeFeature : GameplayFeature() {
     override val displayName = "Welcome Message"
     override val description = "Sends a one-time chat message when you join a world."
 
-    private var greetedThisSession = false
+    /** Carried over by a live update so the greeting is not repeated. */
+    var greetedThisSession = false
 
     override fun isEnabled(): Boolean = ConfigManager.isFeatureEnabled(id)
 

@@ -1,6 +1,6 @@
 package dev.drift.mixin;
 
-import dev.drift.automation.PlayerMovementController;
+import dev.drift.boot.Boot;
 import net.minecraft.client.player.KeyboardInput;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -15,6 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class KeyboardInputMixin {
     @Inject(method = "tick", at = @At("TAIL"))
     private void drift$applyAutomationMovement(CallbackInfo ci) {
-        PlayerMovementController.applyAfterKeyboardTick((KeyboardInput) (Object) this);
+        Boot.onKeyboardInput((KeyboardInput) (Object) this);
     }
 }

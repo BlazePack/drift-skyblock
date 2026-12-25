@@ -10,6 +10,15 @@ import java.util.concurrent.ConcurrentLinkedQueue
 object ClientActions {
     private val log = LoggerFactory.getLogger("${ModConstants.MOD_ID}-actions")
 
+    @Volatile
+    private var shutDown = false
+
+    /** For a live update: this copy of Drift must not send anything any more, even from late callbacks. */
+    fun shutDown() {
+        shutDown = true
+        pendingChat.clear()
+    }
+
     private data class PendingLine(val message: String, val expiresAtMs: Long)
 
     private val pendingChat = ConcurrentLinkedQueue<PendingLine>()
@@ -33,6 +42,7 @@ object ClientActions {
 
     /** Immediate send — ONLY for trade-menu coin entry, which must go out while it's open. */
     fun sendChatNow(message: String) {
+        if (shutDown) return
         val player = Minecraft.getInstance().player ?: return
         val trimmed = message.trim()
         if (trimmed.isEmpty()) return
@@ -80,6 +90,7 @@ object ClientActions {
         runCatching { TradeSessionFeature.isInTrade() }.getOrDefault(false)
 
     fun runCommand(command: String) {
+        if (shutDown) return
         val player = Minecraft.getInstance().player ?: return
         val cmd = command.trim().removePrefix("/")
         if (cmd.isEmpty()) return

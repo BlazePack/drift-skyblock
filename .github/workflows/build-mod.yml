@@ -36,6 +36,9 @@ jobs:
           set -o pipefail
           ./gradlew build --no-daemon --stacktrace 2>&1 | tee build.log
 
+      - name: Check the jar can update itself
+        run: ./scripts/check-jar.sh
+
       - name: Report compile errors as annotation
         if: failure()
         run: |
