@@ -19,7 +19,7 @@ object HubAdvertPatrol {
     fun start(hub: Int) {
         hubNumber = hub.coerceIn(1, 2)
         messagesSentThisHub = 0
-        log.info("Hub {} patrol — {} advert(s) before switch", hubNumber, messageQuota(hubNumber))
+        log.info("Hub {} — {} advert(s) before switch", hubNumber, messageQuota(hubNumber))
     }
 
     fun currentHub(): Int = hubNumber

@@ -5,81 +5,51 @@ import dev.drift.data.pricing.ItemAnalyzer
 import dev.drift.inventory.InventoryUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+import net.minecraft.core.component.DataComponents
 import org.slf4j.LoggerFactory
 
-/**
- * Hub Selector chest menu — "Hub 1" is one right and one down from the top-left (grid [1,1]).
- */
+/** One hub in the Hub Selector. [players] is null when the menu doesn't show a count. */
+data class HubEntry(val slot: Int, val players: Int?, val maxPlayers: Int?, val alreadyHere: Boolean) {
+    val isFull: Boolean get() = players != null && maxPlayers != null && players >= maxPlayers
+}
+
+/** Hub Selector chest menu: items named "SkyBlock Hub #2" with "Players: 45/80" in the lore. */
 object HubMenuAutomation {
     private val log = LoggerFactory.getLogger("${ModConstants.MOD_ID}-hub-menu")
+    private val hubName = Regex("""(?:SkyBlock )?Hub #?(\d+)""", RegexOption.IGNORE_CASE)
+    private val playerCount = Regex("""Players:\s*(\d+)\s*/\s*(\d+)""", RegexOption.IGNORE_CASE)
 
-    /** Grid column/row (0-based): one right, one down from top-left. */
-    const val HUB_ONE_COLUMN = 1
-    const val HUB_ONE_ROW = 1
-    const val HUB_TWO_COLUMN = 2
-    const val MENU_COLUMNS = 9
-
-    const val HUB_ONE_LABEL = "Hub 1"
-    const val HUB_TWO_LABEL = "Hub 2"
-
-    fun isChestMenuOpen(): Boolean =
-        Minecraft.getInstance().gui.screen() is AbstractContainerScreen<*>
-
-    /**
-     * Left-clicks Hub 1 or Hub 2 in the open chest menu.
-     * Hub 1 = grid [1,1]; Hub 2 = one column right [2,1].
-     */
-    fun clickHub(hubNumber: Int): Boolean {
-        if (!isChestMenuOpen()) {
-            log.warn("Cannot click Hub {} — no container screen open", hubNumber)
-            return false
-        }
-
-        val menuSlot = findHubMenuSlot(hubNumber)
-        if (menuSlot == null) {
-            log.warn("Hub {} slot not found", hubNumber)
-            return false
-        }
-
-        InventoryUtils.clickSlot(menuSlot)
-        log.info("Clicked Hub {} (menu slot {})", hubNumber, menuSlot)
-        return true
+    fun isHubSelectorOpen(): Boolean {
+        val screen = Minecraft.getInstance().gui.screen() as? AbstractContainerScreen<*> ?: return false
+        return screen.title.string.contains("Hub Selector", ignoreCase = true)
     }
 
-    private fun findHubMenuSlot(hubNumber: Int): Int? {
-        val label = when (hubNumber) {
-            1 -> HUB_ONE_LABEL
-            2 -> HUB_TWO_LABEL
-            else -> "Hub $hubNumber"
-        }
-        findMenuSlotByItemName(label)?.let { return it }
-        val col = when (hubNumber) {
-            1 -> HUB_ONE_COLUMN
-            2 -> HUB_TWO_COLUMN
-            else -> hubNumber.coerceAtLeast(1)
-        }
-        return menuSlotAtGrid(col, HUB_ONE_ROW, MENU_COLUMNS)
-    }
-
-    private fun findMenuSlotByItemName(substring: String): Int? {
+    /** Null while the menu is still filling, or when that hub isn't listed. */
+    fun findHub(hubNumber: Int): HubEntry? {
+        if (!isHubSelectorOpen()) return null
         for (slot in InventoryUtils.getItemsInOpenChestWithNull()) {
             if (slot.item.isEmpty) continue
-            val name = ItemAnalyzer.stripColor(slot.item.hoverName.string)
-            if (name.contains(substring, ignoreCase = true)) {
-                return slot.index
-            }
+            val lore = slot.item.components.get(DataComponents.LORE)?.lines?.map { it.string }.orEmpty()
+            return parse(slot.index, slot.item.hoverName.string, lore, hubNumber) ?: continue
         }
         return null
     }
 
-    /** Menu slot index for chest grid position (9-wide rows, vanilla chest layout). */
-    fun menuSlotAtGrid(col: Int, row: Int, columns: Int = MENU_COLUMNS): Int? {
-        val containerIndex = row * columns + col
-        for (slot in InventoryUtils.getItemsInOpenChestWithNull()) {
-            if (slot.containerSlot == containerIndex) {
-                return slot.index
-            }
-        }
-        return null
+    internal fun parse(slot: Int, name: String, lore: List<String>, hubNumber: Int): HubEntry? {
+        val match = hubName.matchEntire(ItemAnalyzer.stripColor(name).trim()) ?: return null
+        if (match.groupValues[1].toInt() != hubNumber) return null
+        val text = lore.joinToString("\n") { ItemAnalyzer.stripColor(it) }
+        val count = playerCount.find(text)
+        return HubEntry(
+            slot = slot,
+            players = count?.groupValues?.get(1)?.toInt(),
+            maxPlayers = count?.groupValues?.get(2)?.toInt(),
+            alreadyHere = text.contains("already connected", ignoreCase = true),
+        )
+    }
+
+    fun click(hub: HubEntry) {
+        InventoryUtils.clickSlot(hub.slot)
+        log.info("Clicked hub in menu slot {}", hub.slot)
     }
 }

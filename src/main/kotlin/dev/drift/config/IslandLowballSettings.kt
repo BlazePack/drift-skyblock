@@ -5,12 +5,16 @@ package dev.drift.config
  */
 data class IslandLowballSettings(
     /**
-     * `/drift lowball msg` — use `{purse}` for purse (100M rounded, e.g. 2.2B).
-     * Separate multiple messages with `;`.
+     * `/drift lowball msg` — `{purse}` is the rounded purse (80M, 1.1B), `{coins}` spells it out
+     * (80 million, 1.1 bill). Separate multiple messages with `;`.
      */
-    var lowballAdvertMessage: String = "Lowballing {purse}, visit me!!",
-    /** Hub patrol waypoints (x,y,z) near spawn, walked in a loop. */
-    var hubWaypoints: MutableList<String> = defaultHubWaypoints(),
+    var lowballAdvertMessage: String = DEFAULT_ADVERT,
+    /** Mix in built-in wordings of the same advert, so it never repeats. */
+    var varyAdvertMessages: Boolean = true,
+    /** Block to stand on while advertising, as x,y,z (`/drift lowball spot`). Empty = stay where the hub puts you. */
+    var hubStandSpot: String = "",
+    /** Only advertise in Hub 2 when at least this many players are there. */
+    var hubTwoMinPlayers: Int = 30,
     /** Guests needed before `/is` during `/drift lowball start` (`/drift lowball guests`). */
     var targetVisitorCount: Int = 2,
     /** Hub 1 advert lines before switching to Hub 2. */
@@ -107,15 +111,12 @@ data class IslandLowballSettings(
             "almost",
         )
 
-        /** Hub patrol (x,z or x,y,z). Y defaults to 70 for x,z pairs. */
-        fun defaultHubWaypoints(): MutableList<String> = mutableListOf(
-            "-13,70,-12",
-            "-18,70,-27",
-            "-15,70,-41",
-            "0,70,-46",
-            "17,70,-42",
-            "16,70,-12",
-            "0,70,-12",
-        )
+        const val DEFAULT_ADVERT = "Lowballing {purse}, visit me!!"
+
+        /** "x,y,z" of a block to stand on; null when empty or not valid. */
+        fun parseSpot(raw: String): Triple<Int, Int, Int>? {
+            val parts = raw.split(',').map { it.trim().toIntOrNull() ?: return null }
+            return if (parts.size == 3) Triple(parts[0], parts[1], parts[2]) else null
+        }
     }
 }

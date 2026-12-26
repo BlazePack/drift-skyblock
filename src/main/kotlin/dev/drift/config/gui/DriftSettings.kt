@@ -42,14 +42,16 @@ object DriftSettings {
         SettingsTab("Adverts & Hub", "✉", 0xFF38BDF8.toInt(), "What Drift says in the hub and how it moves between hubs.").apply {
             section("Advert")
             text(ISLAND, IslandLowballSettings::lowballAdvertMessage, "Advert message",
-                "Hub advert line. {purse} = your purse rounded (e.g. 2.2B). Separate several messages with ;")
+                "Hub advert line. {purse} = your purse rounded (80M, 1.1B), {coins} = spelled out (80 million). Separate several messages with ;")
+            toggle(ISLAND, IslandLowballSettings::varyAdvertMessages, "Vary wording", "Also use built-in ways to say the same thing, so no two adverts in a row match.")
             slider(ISLAND, IslandLowballSettings::hubOneAdvertCount, 1, 10, "Hub 1 adverts", "Advert lines sent in Hub 1 before switching to Hub 2.")
             slider(ISLAND, IslandLowballSettings::hubTwoAdvertCount, 1, 10, "Hub 2 adverts", "Advert lines sent in Hub 2 before switching back to Hub 1.")
+            slider(ISLAND, IslandLowballSettings::hubTwoMinPlayers, 0, 80, "Hub 2 minimum players", "Stay in Hub 1 when Hub 2 has fewer players than this. 0 = always switch.")
             section("Movement")
+            text(ISLAND, IslandLowballSettings::hubStandSpot, "Standing spot", "Block to stand on while advertising, as x,y,z. Empty = stay where the hub puts you. /drift lowball spot sets it to where you are.")
             slider(ISLAND, IslandLowballSettings::hubSettleSeconds, 1, 30, "Hub settle time", "Seconds to wait after warping before sending the advert.", "s")
             text(ISLAND, IslandLowballSettings::hubWarpCommand, "Hub warp command", "Command used to go to the hub.")
             text(ISLAND, IslandLowballSettings::islandWarpCommand, "Island warp command", "Command used to go back to your private island.")
-            list(ISLAND, IslandLowballSettings::hubWaypoints, "Patrol waypoints", "Points walked in a loop near hub spawn, as x,y,z. Separate points with ;")
         },
 
         SettingsTab("Visitors & Queue", "☺", 0xFF2DD4BF.toInt(), "When to go home and how visitors are handled.").apply {

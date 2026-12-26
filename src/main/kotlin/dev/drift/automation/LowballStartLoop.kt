@@ -1,5 +1,8 @@
 package dev.drift.automation
 
+import dev.drift.automation.nav.PathGoal
+import dev.drift.automation.nav.PathWalker
+import dev.drift.compat.displayClientMessage
 import dev.drift.config.ConfigManager
 import dev.drift.config.IslandLowballSettings
 import dev.drift.core.ModConstants
@@ -7,12 +10,14 @@ import dev.drift.data.pricing.IslandSessionLogDatabase
 import dev.drift.hypixel.SkyBlockLocationDetector
 import dev.drift.inventory.InventoryUtils
 import net.minecraft.client.Minecraft
+import net.minecraft.network.chat.Component
 import org.slf4j.LoggerFactory
 
 /**
  * Lowball start flow:
- * 1. `/hub` → Hub Selector → Hub 1 or 2
- * 2. Waypoint patrol + timed adverts; switch hub after message quota
+ * 1. `/hub` → Hub Selector → Hub 1
+ * 2. Stand still and send timed adverts. After the message quota, walk to the Hub Selector and move
+ *    to the other hub; Hub 2 only if enough players are there.
  */
 object LowballStartLoop {
     private val log = LoggerFactory.getLogger("${ModConstants.MOD_ID}-lowball")
@@ -24,7 +29,9 @@ object LowballStartLoop {
         NAVIGATE_HUB_SELECTOR("Walking to Hub Selector"),
         WAIT_HUB_MENU("Waiting for Hub Selector menu"),
         CLICK_HUB("Selecting hub"),
-        WAIT_AFTER_HUB("Waiting after hub warp"),
+        WAIT_AFTER_HUB("Warping to the chosen hub"),
+        WARP_SETTLE("Arriving in the hub"),
+        WALK_TO_SPOT("Walking to your spot"),
         HUB_PATROL("Hub adverts"),
         ON_ISLAND("On island"),
         DONE("Done"),
@@ -40,7 +47,6 @@ object LowballStartLoop {
 
     private var running = false
     private var phaseEnteredMs = 0L
-    private var hubMenuClickAttempts = 0
     /** True after `/is` (or if lowball started already on island). */
     private var islandWarpDone = false
     private var hubFullWaiting = false
@@ -48,6 +54,20 @@ object LowballStartLoop {
     private var islandVisitLogOpen = false
     /** Hub menu target: 1 or 2. */
     private var targetHubNumber = 1
+    /** True once Drift has picked a hub, so a later failure can keep advertising where it stands. */
+    private var hubReached = false
+    private var levelBeforeWarp: Any? = null
+    private var hubMenuOpenAttempts = 0
+    /** Don't walk to the Hub Selector again before this time. */
+    private var stayInHubUntilMs = 0L
+    private var spotWalker: PathWalker? = null
+
+    /** After Hub 2 turned out too quiet (or a switch failed), stay put this long before looking again. */
+    private const val STAY_IN_HUB_MS = 120_000L
+
+    private const val HUB_WARP_SETTLE_MS = 3_000L
+    private const val HUB_WARP_TIMEOUT_MS = 8_000L
+    private const val WALK_TO_SPOT_TIMEOUT_MS = 45_000L
     /** When the island first became fully idle (no session/queue/trade GUI). */
     private var islandIdleSinceMs = 0L
 
@@ -64,6 +84,8 @@ object LowballStartLoop {
         Phase.WAIT_HUB_MENU,
         Phase.CLICK_HUB,
         Phase.WAIT_AFTER_HUB,
+        Phase.WARP_SETTLE,
+        Phase.WALK_TO_SPOT,
         Phase.HUB_PATROL,
     )
 
@@ -75,19 +97,13 @@ object LowballStartLoop {
             return
         }
         running = true
-        hubMenuClickAttempts = 0
         islandWarpDone = false
-        hubFullWaiting = false
-        hubFullRetryAtMs = 0L
         islandIdleSinceMs = 0L
-        targetHubNumber = 1
+        stayInHubUntilMs = 0L
         LowballIslandTradeHandler.reset()
         IslandTradeSessionManager.reset()
         IslandVisitorTracker.reset()
-        EntityNpcNavigator.reset()
-        HubWaypointPath.reset()
-        HubAdvertPatrol.reset()
-        LowballAdvertScheduler.reset()
+        resetHubWork()
         IslandTradeRequestNudge.reset()
         when {
             SkyBlockLocationDetector.isOnPrivateIsland() -> {
@@ -114,29 +130,45 @@ object LowballStartLoop {
     fun stop() {
         running = false
         islandWarpDone = false
-        hubFullWaiting = false
-        hubFullRetryAtMs = 0L
         islandIdleSinceMs = 0L
         LowballIslandTradeHandler.reset()
         IslandTradeSessionManager.reset()
         IslandVisitorTracker.reset()
-        EntityNpcNavigator.reset()
-        HubWaypointPath.reset()
-        HubAdvertPatrol.reset()
-        LowballAdvertScheduler.reset()
+        resetHubWork()
         IslandTradeRequestNudge.reset()
         phase = Phase.IDLE
         statusMessage = "Stopped"
         log.info("Lowball start loop stopped")
     }
 
+    /** Stops walking and advertising and forgets which hub we are in. */
+    private fun resetHubWork() {
+        EntityNpcNavigator.reset()
+        PlayerMovementController.stopWalk()
+        spotWalker = null
+        HubAdvertPatrol.reset()
+        LowballAdvertScheduler.reset()
+        hubFullWaiting = false
+        hubFullRetryAtMs = 0L
+        hubMenuOpenAttempts = 0
+        hubReached = false
+        targetHubNumber = 1
+    }
+
     /** Hypixel could not warp to hub (SERVER_FULL) — retry selector → hub on an interval. */
     fun onHubServerFull() {
         if (!running) return
         if (phase == Phase.ON_ISLAND || phase == Phase.IDLE || phase == Phase.DONE) return
+        if (targetHubNumber == 2) {
+            log.info("Hub 2 is full — staying in Hub 1")
+            stayInHubUntilMs = System.currentTimeMillis() + STAY_IN_HUB_MS
+            takePosition(1)
+            return
+        }
         hubFullWaiting = true
         hubFullRetryAtMs = System.currentTimeMillis() + 30_000L
-        HubWaypointPath.setMovementPaused(true)
+        spotWalker = null
+        PlayerMovementController.stopWalk()
         LowballAdvertScheduler.reset()
         log.warn("Hub {} warp failed (SERVER_FULL) — will retry in 30s", targetHubNumber)
         statusMessage = "Hub $targetHubNumber full — retry in 30s…"
@@ -169,8 +201,7 @@ object LowballStartLoop {
             Phase.WAIT_SETTLE -> {
                 statusMessage = "Step 1: settling on hub (${cfg.hubSettleSeconds}s)…"
                 if (now - phaseEnteredMs >= cfg.hubSettleSeconds * 1000L) {
-                    EntityNpcNavigator.start("Hub Selector")
-                    enterPhase(Phase.NAVIGATE_HUB_SELECTOR)
+                    walkToHubSelector(1)
                 }
             }
 
@@ -180,44 +211,32 @@ object LowballStartLoop {
                     if (EntityNpcNavigator.lastSuccess) {
                         enterPhase(Phase.WAIT_HUB_MENU)
                     } else {
-                        statusMessage = "Step 2: failed to reach Hub Selector (see log)"
-                        enterPhase(Phase.DONE)
-                        finish()
+                        onHubSwitchFailed("couldn't reach the Hub Selector")
                     }
                 }
             }
 
             Phase.WAIT_HUB_MENU -> {
                 statusMessage = "Step 2: waiting for hub menu…"
-                if (HubMenuAutomation.isChestMenuOpen()) {
+                if (HubMenuAutomation.isHubSelectorOpen()) {
+                    hubMenuOpenAttempts = 0
                     enterPhase(Phase.CLICK_HUB)
                     return
                 }
                 if (now - phaseEnteredMs >= 2_000L) {
-                    statusMessage = "Step 2: hub menu did not open (see log)"
                     log.warn("Hub Selector menu not open after 2s (screen={})", screenName())
-                    enterPhase(Phase.DONE)
-                    finish()
+                    if (++hubMenuOpenAttempts < 3) {
+                        walkToHubSelector(targetHubNumber)
+                    } else {
+                        hubMenuOpenAttempts = 0
+                        onHubSwitchFailed("the Hub Selector menu did not open")
+                    }
                 }
             }
 
             Phase.CLICK_HUB -> {
-                statusMessage = "Step 2: clicking Hub $targetHubNumber…"
-                if (HubMenuAutomation.clickHub(targetHubNumber)) {
-                    if (HubMenuAutomation.isChestMenuOpen()) {
-                        InventoryUtils.closeOpenScreen()
-                    }
-                    statusMessage = "Step 2: Hub $targetHubNumber selected — patrol in 3s"
-                    enterPhase(Phase.WAIT_AFTER_HUB)
-                    return
-                }
-                hubMenuClickAttempts++
-                if (hubMenuClickAttempts >= 20 || now - phaseEnteredMs >= 3_000L) {
-                    statusMessage = "Step 2: could not click Hub $targetHubNumber (see log)"
-                    log.warn("Failed to click Hub {} after {} attempts", targetHubNumber, hubMenuClickAttempts)
-                    enterPhase(Phase.DONE)
-                    finish()
-                }
+                statusMessage = "Step 2: picking Hub $targetHubNumber…"
+                pickHub(now, cfg)
             }
 
             Phase.WAIT_AFTER_HUB -> {
@@ -225,46 +244,52 @@ object LowballStartLoop {
                     statusMessage = "Hub $targetHubNumber full — retry in ${secsUntil(hubFullRetryAtMs)}s…"
                     return
                 }
-                statusMessage = "Hub $targetHubNumber — starting path in 3s…"
-                if (now - phaseEnteredMs >= 3_000L) {
-                    HubWaypointPath.start()
-                    LowballAdvertScheduler.startPatrol()
-                    HubAdvertPatrol.start(targetHubNumber)
-                    enterPhase(Phase.HUB_PATROL)
+                statusMessage = "Warping to Hub $targetHubNumber…"
+                val level = Minecraft.getInstance().level
+                val waited = now - phaseEnteredMs
+                if (level != null && level !== levelBeforeWarp) {
+                    // Arrived: give the new hub a moment to load around us.
+                    levelBeforeWarp = level
+                    enterPhase(Phase.WARP_SETTLE)
+                } else if (waited >= HUB_WARP_TIMEOUT_MS) {
+                    log.warn("No world change after picking Hub {} — advertising where we are", targetHubNumber)
+                    takePosition(if (targetHubNumber == 2) 1 else targetHubNumber)
+                }
+            }
+
+            Phase.WARP_SETTLE -> {
+                if (now - phaseEnteredMs >= HUB_WARP_SETTLE_MS) takePosition(targetHubNumber)
+            }
+
+            Phase.WALK_TO_SPOT -> {
+                val player = Minecraft.getInstance().player ?: return
+                val state = spotWalker?.tick(player) ?: PathWalker.State.FAILED
+                val timedOut = now - phaseEnteredMs >= WALK_TO_SPOT_TIMEOUT_MS
+                if (state != PathWalker.State.WALKING || timedOut) {
+                    if (state != PathWalker.State.ARRIVED) {
+                        log.warn("Could not reach the standing spot — advertising from here")
+                    }
+                    startAdverts()
                 }
             }
 
             Phase.HUB_PATROL -> {
-                if (!hubFullWaiting) {
-                    HubWaypointPath.tick()
-                    when (LowballAdvertScheduler.tick()) {
-                        LowballAdvertScheduler.TickResult.NEED_HUB_SWITCH -> {
-                            HubWaypointPath.reset()
-                            LowballAdvertScheduler.reset()
-                            targetHubNumber = if (targetHubNumber == 1) 2 else 1
-                            hubMenuClickAttempts = 0
-                            EntityNpcNavigator.start("Hub Selector")
-                            enterPhase(Phase.NAVIGATE_HUB_SELECTOR)
-                            statusMessage = "Switching to Hub $targetHubNumber…"
-                        }
-                        LowballAdvertScheduler.TickResult.SENT -> {
-                            val hub = HubAdvertPatrol.currentHub()
-                            statusMessage = "Hub $hub advert sent"
-                        }
-                        LowballAdvertScheduler.TickResult.WAITING -> {
-                            statusMessage = when {
-                                LowballAdvertScheduler.isPausedForSend() ->
-                                    "Hub ${HubAdvertPatrol.currentHub()} — sending advert…"
-                                else ->
-                                    "Hub ${HubAdvertPatrol.currentHub()} — waypoint patrol"
-                            }
-                        }
-                        LowballAdvertScheduler.TickResult.IDLE -> {
-                            statusMessage = "Hub patrol idle"
-                        }
-                    }
-                } else {
+                if (hubFullWaiting) {
                     statusMessage = "Hub $targetHubNumber full — retry in ${secsUntil(hubFullRetryAtMs)}s…"
+                } else {
+                    val hub = HubAdvertPatrol.currentHub()
+                    when (LowballAdvertScheduler.tick()) {
+                        LowballAdvertScheduler.TickResult.HUB_QUOTA_MET ->
+                            if (now < stayInHubUntilMs) {
+                                HubAdvertPatrol.start(hub)
+                            } else {
+                                LowballAdvertScheduler.reset()
+                                walkToHubSelector(if (hub == 1) 2 else 1)
+                            }
+                        LowballAdvertScheduler.TickResult.SENT -> statusMessage = "Hub $hub advert sent"
+                        LowballAdvertScheduler.TickResult.WAITING -> statusMessage = "Hub $hub — standing still, advertising"
+                        LowballAdvertScheduler.TickResult.IDLE -> statusMessage = "Hub adverts idle"
+                    }
                 }
             }
 
@@ -287,6 +312,91 @@ object LowballStartLoop {
         }
 
         tryReturnToIsland(cfg)
+    }
+
+    private fun walkToHubSelector(hubNumber: Int) {
+        targetHubNumber = hubNumber
+        EntityNpcNavigator.start("Hub Selector")
+        enterPhase(Phase.NAVIGATE_HUB_SELECTOR)
+    }
+
+    /** Hub Selector is open: go to the target hub, or stay in Hub 1 when Hub 2 isn't worth it. */
+    private fun pickHub(now: Long, cfg: IslandLowballSettings) {
+        val hub = HubMenuAutomation.findHub(targetHubNumber)
+        if (hub == null || (targetHubNumber == 2 && hub.players == null)) {
+            // The items arrive a moment after the window opens.
+            if (now - phaseEnteredMs < 3_000L) return
+            if (targetHubNumber == 2) {
+                stayInHubOne(now, "Hub 2 is not listed with a player count")
+            } else {
+                InventoryUtils.closeOpenScreen()
+                onHubSwitchFailed("Hub $targetHubNumber was not in the menu")
+            }
+            return
+        }
+        if (targetHubNumber == 2) {
+            val players = hub.players ?: 0
+            if (players < cfg.hubTwoMinPlayers || hub.isFull) {
+                stayInHubOne(now, "Hub 2 has $players/${hub.maxPlayers} players")
+                return
+            }
+            log.info("Hub 2 has {} players — switching", players)
+        }
+        if (hub.alreadyHere) {
+            InventoryUtils.closeOpenScreen()
+            takePosition(targetHubNumber)
+            return
+        }
+        levelBeforeWarp = Minecraft.getInstance().level
+        HubMenuAutomation.click(hub)
+        if (HubMenuAutomation.isHubSelectorOpen()) InventoryUtils.closeOpenScreen()
+        enterPhase(Phase.WAIT_AFTER_HUB)
+    }
+
+    private fun stayInHubOne(now: Long, reason: String) {
+        log.info("{} — sticking with Hub 1", reason)
+        stayInHubUntilMs = now + STAY_IN_HUB_MS
+        InventoryUtils.closeOpenScreen()
+        takePosition(1)
+    }
+
+    /** Settle where the adverts are sent from: the player's chosen block, or right here. */
+    private fun takePosition(hubNumber: Int) {
+        hubReached = true
+        targetHubNumber = hubNumber
+        HubAdvertPatrol.start(hubNumber)
+        EntityNpcNavigator.reset()
+        PlayerMovementController.stopWalk()
+        val spot = IslandLowballSettings.parseSpot(ConfigManager.config.islandLowball.hubStandSpot)
+        if (spot == null) {
+            startAdverts()
+            return
+        }
+        val (x, y, z) = spot
+        spotWalker = PathWalker(PathGoal(x + 0.5, y.toDouble(), z + 0.5, radius = 0.1))
+        enterPhase(Phase.WALK_TO_SPOT)
+    }
+
+    private fun startAdverts() {
+        spotWalker = null
+        PlayerMovementController.stopWalk()
+        LowballAdvertScheduler.start()
+        enterPhase(Phase.HUB_PATROL)
+    }
+
+    /** Keep advertising in the current hub if we have one; otherwise there is nothing to do but stop. */
+    private fun onHubSwitchFailed(reason: String) {
+        if (hubReached) {
+            log.warn("Hub switch failed ({}) — staying in Hub {}", reason, HubAdvertPatrol.currentHub())
+            stayInHubUntilMs = System.currentTimeMillis() + STAY_IN_HUB_MS
+            takePosition(HubAdvertPatrol.currentHub())
+            return
+        }
+        log.warn("Lowball stopped: {}", reason)
+        finish()
+        statusMessage = "Stopped: $reason"
+        Minecraft.getInstance().player
+            ?.displayClientMessage(Component.literal("§cDrift stopped lowballing: $reason."), false)
     }
 
     private fun tryReturnToIsland(cfg: IslandLowballSettings) {
@@ -340,7 +450,6 @@ object LowballStartLoop {
         IslandTradeRequestNudge.reset()
         islandWarpDone = false
         islandIdleSinceMs = 0L
-        hubMenuClickAttempts = 0
         statusMessage = "Island done ($reason) — heading back to hub"
         log.info("Island session over ({}) — returning to hub to advertise", reason)
         enterPhase(Phase.WARP_HUB)
@@ -359,11 +468,7 @@ object LowballStartLoop {
 
         islandWarpDone = true
         IslandChatMonitor.clearIslandChatBuffer()
-        EntityNpcNavigator.reset()
-        HubWaypointPath.reset()
-        HubAdvertPatrol.reset()
-        LowballAdvertScheduler.reset()
-        PlayerMovementController.stopWalk()
+        resetHubWork()
         Minecraft.getInstance().player?.let { PlayerMovementController.clearInput(it) }
 
         ClientActions.runCommand(cfg.islandWarpCommand)
@@ -386,21 +491,14 @@ object LowballStartLoop {
 
     private fun finish() {
         running = false
-        HubWaypointPath.reset()
-        HubAdvertPatrol.reset()
-        LowballAdvertScheduler.reset()
+        resetHubWork()
         phase = Phase.IDLE
     }
 
     private fun retryHubAfterFull() {
         hubFullWaiting = false
-        hubMenuClickAttempts = 0
-        EntityNpcNavigator.reset()
-        HubWaypointPath.setMovementPaused(true)
-        EntityNpcNavigator.start("Hub Selector")
-        enterPhase(Phase.NAVIGATE_HUB_SELECTOR)
-        statusMessage = "Hub $targetHubNumber full — walking to Hub Selector to retry…"
         log.info("Retrying Hub {} after SERVER_FULL", targetHubNumber)
+        walkToHubSelector(targetHubNumber)
     }
 
     private fun secsUntil(atMs: Long): Long =
@@ -409,9 +507,6 @@ object LowballStartLoop {
     private fun enterPhase(next: Phase) {
         phase = next
         phaseEnteredMs = System.currentTimeMillis()
-        if (next == Phase.CLICK_HUB) {
-            hubMenuClickAttempts = 0
-        }
         if (next == Phase.HUB_PATROL) {
             hubFullWaiting = false
         }

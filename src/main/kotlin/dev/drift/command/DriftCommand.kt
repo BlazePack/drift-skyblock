@@ -46,6 +46,13 @@ object DriftCommand {
         )
     }
 
+    private fun setStandSpot(source: FabricClientCommandSource, spot: String, reply: String): Int {
+        ConfigManager.config.islandLowball.hubStandSpot = spot
+        ConfigManager.save()
+        source.sendFeedback(Component.literal(reply))
+        return 1
+    }
+
     private fun lowballCommands(): LiteralArgumentBuilder<FabricClientCommandSource> {
         val root = ClientCommands.literal("lowball")
                 .then(
@@ -76,7 +83,7 @@ object DriftCommand {
                                             val count = LowballAdvertMessages.templateCount()
                                             ctx.source.sendFeedback(
                                                 Component.literal(
-                                                    "§aSaved lowball message §7($count part(s), use §f{purse}§7)",
+                                                    "§aSaved lowball message §7($count part(s), use §f{purse}§7 or §f{coins}§7)",
                                                 ),
                                             )
                                             1
@@ -88,6 +95,18 @@ object DriftCommand {
                                     )
                                     1
                                 },
+                        )
+                        .then(
+                            ClientCommands.literal("spot")
+                                .executes { ctx ->
+                                    val feet = ctx.source.player.blockPosition()
+                                    setStandSpot(ctx.source, "${feet.x},${feet.y},${feet.z}", "§aDrift will advertise from §f${feet.x} ${feet.y} ${feet.z}§a.")
+                                }
+                                .then(
+                                    ClientCommands.literal("clear").executes { ctx ->
+                                        setStandSpot(ctx.source, "", "§eDrift will advertise from wherever the hub puts you.")
+                                    },
+                                ),
                         )
                         .then(
                             ClientCommands.literal("guests")

@@ -26,7 +26,9 @@
   },
   "islandLowball": {
     "lowballAdvertMessage": "Lowballing {purse}, visit me!!",
-    "hubWaypoints": ["-13,70,-12", "0,70,-12"],
+    "varyAdvertMessages": true,
+    "hubStandSpot": "",
+    "hubTwoMinPlayers": 30,
     "targetVisitorCount": 1,
     "hubWarpCommand": "/hub",
     "islandWarpCommand": "/is",
