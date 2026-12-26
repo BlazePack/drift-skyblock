@@ -3,8 +3,10 @@ package dev.drift.automation
 import dev.drift.mixin.ClientInputAccessor
 import net.minecraft.client.player.ClientInput
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Input
 import net.minecraft.world.phys.Vec2
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.sqrt
 
@@ -13,59 +15,44 @@ import kotlin.math.sqrt
  * movement on the tail of [net.minecraft.client.player.KeyboardInput.tick].
  */
 object PlayerMovementController {
+    /** Degrees per tick. */
+    private const val MIN_TURN = 4f
+    private const val MAX_TURN = 40f
+    private const val WALK_ANGLE = 25f
+
     @Volatile
     private var automatedWalk = false
 
-    private var moveForward = 1f
-    private var moveStrafe = 0f
+    private var forward = false
+    private var jump = false
+    private var sprint = false
 
-    fun steerToward(player: LocalPlayer, targetX: Double, targetZ: Double) {
-        val dx = targetX - player.x
-        val dz = targetZ - player.z
-        val dist = sqrt(dx * dx + dz * dz)
-        if (dist < 0.35) {
-            stopWalk()
-            return
-        }
+    /** Turns smoothly toward the point and walks; waits for the turn first when facing well away from it. */
+    fun steerToward(player: LocalPlayer, targetX: Double, targetZ: Double, jump: Boolean = false, sprint: Boolean = true) {
+        val yaw = Math.toDegrees(atan2(player.x - targetX, targetZ - player.z)).toFloat()
+        val off = Mth.wrapDegrees(yaw - player.yRot)
+        val maxTurn = (abs(off) * 0.5f).coerceIn(MIN_TURN, MAX_TURN)
+        player.setYRot(player.yRot + off.coerceIn(-maxTurn, maxTurn))
+        val left = abs(off) - maxTurn
         automatedWalk = true
-        val yaw = Math.toDegrees(atan2(-dx, dz)).toFloat()
-        player.setYRot(yaw)
-        player.yRotO = yaw
-        player.yHeadRot = yaw
-        player.yHeadRotO = yaw
-        moveForward = 1f
-        moveStrafe = 0f
+        forward = left < WALK_ANGLE || !player.onGround()
+        this.jump = jump && left < WALK_ANGLE
+        this.sprint = sprint
     }
 
     fun stopWalk() {
         automatedWalk = false
-        moveForward = 0f
-        moveStrafe = 0f
+        forward = false
+        jump = false
+        sprint = false
     }
 
     /** Called from mixin at TAIL of KeyboardInput.tick — do not call elsewhere. */
     @JvmStatic
     fun applyAfterKeyboardTick(input: ClientInput) {
         if (!automatedWalk) return
-
-        var forward = moveForward
-        var strafe = moveStrafe
-        val len = sqrt(forward * forward + strafe * strafe)
-        if (len > 0.001f) {
-            forward /= len
-            strafe /= len
-        } else {
-            forward = 1f
-            strafe = 0f
-        }
-
-        (input as ClientInputAccessor).driftSetMoveVector(Vec2(strafe, forward))
-        val fwd = forward > 0.01f
-        val back = forward < -0.01f
-        val left = strafe < -0.01f
-        val right = strafe > 0.01f
-        val moving = fwd || back || left || right
-        input.keyPresses = Input(fwd, back, left, right, false, false, moving)
+        (input as ClientInputAccessor).driftSetMoveVector(if (forward) Vec2(0f, 1f) else Vec2.ZERO)
+        input.keyPresses = Input(forward, false, false, false, jump, false, forward && sprint)
     }
 
     fun clearInput(player: LocalPlayer) {

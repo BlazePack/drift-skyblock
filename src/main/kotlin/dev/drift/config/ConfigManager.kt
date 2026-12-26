@@ -97,14 +97,8 @@ object ConfigManager {
         if (island.lowballAdvertMessage.isBlank()) {
             island.lowballAdvertMessage = defaults.lowballAdvertMessage
         }
-        if (island.hubWaypoints.size < 2) {
-            island.hubWaypoints = defaults.hubWaypoints.toMutableList()
-        }
-        val legacyHubDefaults = setOf(
-            "-5,70,-72", "2,70,-68", "8,70,-78", "-12,70,-82", "-8,70,-58",
-        )
-        if (island.hubWaypoints.toSet() == legacyHubDefaults) {
-            island.hubWaypoints = defaults.hubWaypoints.toMutableList()
+        if (island.hubTwoMinPlayers !in 0..80) {
+            island.hubTwoMinPlayers = defaults.hubTwoMinPlayers
         }
         if (island.tradeOpenSecondsByItemCount.isEmpty()) {
             island.tradeOpenSecondsByItemCount = defaults.tradeOpenSecondsByItemCount

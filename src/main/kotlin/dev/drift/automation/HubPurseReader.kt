@@ -1,24 +1,14 @@
 package dev.drift.automation
 
-import dev.drift.data.pricing.ItemAnalyzer
-import dev.drift.util.CoinFormat
-import net.minecraft.client.Minecraft
-import net.minecraft.world.scores.DisplaySlot
+import dev.drift.hypixel.SkyBlockScoreboard
 
 /** Read purse / piggy from the SkyBlock scoreboard sidebar. */
 object HubPurseReader {
-    fun readPurse(): Double? {
-        val level = Minecraft.getInstance().level ?: return null
-        val scoreboard = level.scoreboard
-        val objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR) ?: return null
-        for (holder in scoreboard.trackedPlayers) {
-            val team = scoreboard.getPlayersTeam(holder.scoreboardName)
-            val prefix = team?.playerPrefix?.string ?: ""
-            val suffix = team?.playerSuffix?.string ?: ""
-            val line = ItemAnalyzer.stripColor(prefix + holder.scoreboardName + suffix).lowercase()
-            if (!line.contains("purse") && !line.contains("piggy")) continue
-            return CoinFormat.parse(line.replace(Regex("[^0-9.kmb]"), ""))
-        }
-        return null
-    }
+    /** First number only: right after a sale the line reads "Purse: 78,123,456 (+5,000)". */
+    private val purseLine = Regex("""(?:purse|piggy)\s*:\s*([\d,]+)""", RegexOption.IGNORE_CASE)
+
+    fun readPurse(): Double? = SkyBlockScoreboard.sidebarLines().firstNotNullOfOrNull(::parseLine)
+
+    internal fun parseLine(line: String): Double? =
+        purseLine.find(line)?.groupValues?.get(1)?.replace(",", "")?.toDoubleOrNull()
 }
